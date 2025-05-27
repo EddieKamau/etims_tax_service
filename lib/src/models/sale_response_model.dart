@@ -1,0 +1,22 @@
+import 'package:etims_tax_service/src/models/tax_response_model.dart';
+
+class SaleResponseModel extends TaxResponseModel {
+  SaleResponseModel.fromMap(Map map) : super.fromMap(map){
+    Map m = map['data']?['info'] ?? {};
+    rcptNo = int.tryParse(m['rcptNo'].toString());
+    intrlData = m['intrlData']?.toString();
+    rcptSign = m['rcptSign']?.toString();
+    totRcptNo = int.tryParse(m['totRcptNo'].toString());
+    vsdcRcptPbctDate = m['vsdcRcptPbctDate']?.toString();
+    sdcId = m['sdcId']?.toString();
+    mrcNo = m['mrcNo']?.toString();
+  }
+
+  int? rcptNo;
+  String? intrlData;
+  String? rcptSign;
+  int? totRcptNo;
+  String? vsdcRcptPbctDate;
+  String? sdcId;
+  String? mrcNo;
+}

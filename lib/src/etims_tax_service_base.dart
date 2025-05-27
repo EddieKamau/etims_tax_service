@@ -1,0 +1,195 @@
+import 'dart:convert';
+
+import 'package:etims_tax_service/src/codes/payment_method_code.dart';
+import 'package:etims_tax_service/src/codes/sale_reciept_code.dart';
+import 'package:etims_tax_service/src/codes/tax_type.dart';
+import 'package:etims_tax_service/src/codes/transaction_progres_code.dart';
+import 'package:etims_tax_service/src/models/sale_product_model.dart';
+import 'package:etims_tax_service/src/models/sale_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
+import 'package:http/http.dart' as http;
+
+class EtimsTaxService {
+  EtimsTaxService({
+    required this.baseUrl,
+    required this.companyTaxPin,
+    required this.branchId,
+    required this.deviceSerialNumber,
+  });
+
+  final String baseUrl;
+  final String companyTaxPin;
+  final String branchId;
+  final String deviceSerialNumber;
+
+  final Map<String, String> _headers = {'Content-Type': 'application/json'};
+
+  String? _formatDate(DateTime? dateTime, [int length = 14]){
+    if (dateTime == null) {
+      return null;
+    } else {
+      return dateTime.toString().replaceAll("-", "").replaceAll(':', "").replaceAll(' ', "").replaceAll('.', "").substring(0, length);
+    }
+  }
+
+  Future<VscuInitResponseModel> initializeVSCU()async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('initializer/selectInitInfo');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "dvcSrlNo": deviceSerialNumber
+        })
+      );
+      final taxRes = VscuInitResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<SaleResponseModel> postSale({
+    required String traderInvoiceNumber,
+    required int invoiceNumber,
+    required int originalInvoiceNumber,
+    String? customerTaxPin,
+    String? customerName,
+    String customerPhoneNumber = '',
+    SaleRecieptCode saleRecieptCode = SaleRecieptCode.sale,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    TransactionProgresCode transactionProgresCode = TransactionProgresCode.approved,
+    required DateTime saleDate,
+    DateTime? validatedDate,
+    DateTime? stockReleaseDate,
+    DateTime? cancelRequestDate,
+    DateTime? canceledDate,
+    DateTime? creditNoteDate,
+    TransactionProgresCode? creditNoteReasonCode,
+    List<SaleProductModel> saleProducts = const [],
+    String? remarks,
+    String registrantId = '',
+    String registrantName = '',
+    String modifierId = '',
+    String modifierName = '',
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('trnsSales/saveSales');
+
+    double taxableAmountA = 0;
+    double taxableAmountB = 0;
+    double taxableAmountC = 0;
+    double taxableAmountD = 0;
+    double taxableAmountE = 0;
+
+    double totalTaxableAmount = 0;
+    double totalAmount = 0;
+
+    for (var item in saleProducts) {
+      totalAmount += item.quantity * item.price;
+      double tm = (item.quantity * item.price) - item.discountAmount;
+      switch (item.taxType) {
+        case TaxType.a:
+          taxableAmountA += tm;
+          break;
+        case TaxType.b:
+          taxableAmountB += tm;
+          totalTaxableAmount += tm;
+
+          break;
+        case TaxType.c:
+          taxableAmountC += tm;
+          break;
+        case TaxType.d:
+          taxableAmountD += tm;
+          break;
+        case TaxType.e:
+          taxableAmountE += tm;
+          break;
+      }
+    }
+
+    double taxAmountA = taxableAmountA * TaxType.a.value;
+    double taxAmountB = taxableAmountB * TaxType.b.value;
+    double taxAmountC = taxableAmountC * TaxType.c.value;
+    double taxAmountD = taxableAmountD * TaxType.d.value;
+    double taxAmountE = taxableAmountE * TaxType.e.value;
+
+    final String body = json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "trdInvcNo": traderInvoiceNumber,
+          "invcNo": invoiceNumber,
+          "orgInvcNo": originalInvoiceNumber,
+          "custTin": customerTaxPin,
+          "custNm": customerName,
+          "salesTyCd": "N",
+          "rcptTyCd": saleRecieptCode.code,
+          "pmtTyCd": paymentMethod.code,
+          "salesSttsCd": transactionProgresCode.code,
+          "cfmDt": _formatDate((validatedDate ?? saleDate)),
+          "salesDt": _formatDate(saleDate, 8),
+          "stockRlsDt": _formatDate(stockReleaseDate),
+          "cnclReqDt": _formatDate(cancelRequestDate),
+          "cnclDt": _formatDate(canceledDate),
+          "rfdDt": _formatDate(creditNoteDate),
+          "rfdRsnCd": creditNoteReasonCode?.code,
+          "totItemCnt": saleProducts.length,
+          "taxblAmtA": taxableAmountA,
+          "taxblAmtB": taxableAmountB,
+          "taxblAmtC": taxableAmountC,
+          "taxblAmtD": taxableAmountD, 
+          "taxblAmtE": taxableAmountE,
+          "taxRtA": TaxType.a.value * 100, 
+          "taxRtB": TaxType.b.value * 100, 
+          "taxRtC":  TaxType.c.value * 100,
+          "taxRtD":  TaxType.d.value * 100, 
+          "taxRtE":  TaxType.e.value * 100,
+          "taxAmtA": taxAmountA,
+          "taxAmtB": taxAmountB,
+          "taxAmtC": taxAmountC,
+          "taxAmtD": taxAmountD, 
+          "taxAmtE": taxAmountE,
+          "totTaxblAmt": totalTaxableAmount,
+          "totTaxAmt": taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE,
+          "totAmt": totalAmount, 
+          "prchrAcptcYn":"Y",
+          "remark": remarks, 
+          "regrId": registrantId, 
+          "regrNm": registrantName,
+          "modrId": modifierId,
+          "modrNm": modifierName, 
+          "receipt":{
+              "custTin": customerTaxPin,
+              "custMblNo": customerPhoneNumber,
+              "rptNo":1,
+              "trdeNm": customerName, 
+              "adrs":"",
+              "topMsg":"Shopwithus",
+              "btmMsg":"Welcome", 
+              "prchrAcptcYn":"Y"
+              }, 
+          "itemList": saleProducts.toMap()
+      });
+
+    
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: body
+      );
+      final taxRes = SaleResponseModel.fromMap(json.decode(res.body));
+      print(taxRes.resultCd);
+      print(taxRes.resultMsg);
+      print(taxRes.data);
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+}
