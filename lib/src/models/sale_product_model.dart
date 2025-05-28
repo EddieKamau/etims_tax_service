@@ -47,6 +47,22 @@ class SaleProductModel {
   double? supplyAmount;
   double discountAmount;
   TaxType taxType = TaxType.b;
+
+  Map<String, dynamic> asMap(){
+    return {
+    'itemCode': itemCode,
+    'itemName': itemName,
+    'itemClassCode': itemClassCode,
+    'packageUnitCode': packageUnitCode,
+    'quantityUnitCode': quantityUnitCode,
+    'packageQuantity': packageQuantity,
+    'quantity': quantity,
+    'price': price,
+    'supplyAmount': supplyAmount,
+    'discountAmount': discountAmount,
+    'taxType': taxType.name,
+    };
+  }
 }
 
 
