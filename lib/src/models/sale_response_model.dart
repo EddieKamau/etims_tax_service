@@ -2,7 +2,7 @@ import 'package:etims_tax_service/src/models/tax_response_model.dart';
 
 class SaleResponseModel extends TaxResponseModel {
   SaleResponseModel.fromMap(Map map) : super.fromMap(map){
-    Map m = map['data']?['info'] ?? {};
+    Map m = map['data'] ?? {};
     rcptNo = int.tryParse(m['rcptNo'].toString());
     intrlData = m['intrlData']?.toString();
     rcptSign = m['rcptSign']?.toString();
