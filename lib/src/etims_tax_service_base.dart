@@ -183,6 +183,11 @@ class EtimsTaxService {
         body: body
       );
       final taxRes = SaleResponseModel.fromMap(json.decode(res.body));
+      taxRes.taxableAmountA = taxAmountA;
+      taxRes.taxableAmountB = taxAmountB;
+      taxRes.taxableAmountC = taxAmountC;
+      taxRes.taxableAmountD = taxAmountD;
+      taxRes.taxableAmountE = taxAmountE;
       print(taxRes.resultCd);
       print(taxRes.resultMsg);
       print(taxRes.data);

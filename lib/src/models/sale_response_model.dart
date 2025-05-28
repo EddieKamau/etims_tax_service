@@ -19,4 +19,10 @@ class SaleResponseModel extends TaxResponseModel {
   String? vsdcRcptPbctDate;
   String? sdcId;
   String? mrcNo;
+
+  double taxableAmountA = 0;
+  double taxableAmountB = 0;
+  double taxableAmountC = 0;
+  double taxableAmountD = 0;
+  double taxableAmountE = 0;
 }
