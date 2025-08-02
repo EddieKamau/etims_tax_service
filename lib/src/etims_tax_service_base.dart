@@ -7,6 +7,7 @@ import 'package:etims_tax_service/src/codes/transaction_progres_code.dart';
 import 'package:etims_tax_service/src/models/sale_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_codes_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_customer_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart';
 import 'package:http/http.dart' as http;
@@ -89,6 +90,27 @@ class EtimsTaxService {
         })
       );
       final taxRes = VscuItemClassResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+
+  Future<VscuCustomerResponseModel> selectCustomer({required String custmTin})async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('customers/selectCustomer');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "custmTin": custmTin
+        })
+      );
+      final taxRes = VscuCustomerResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
