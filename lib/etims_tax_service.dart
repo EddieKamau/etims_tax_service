@@ -11,5 +11,8 @@ export 'package:etims_tax_service/src/codes/sale_reciept_code.dart';
 export 'package:etims_tax_service/src/codes/tax_type.dart';
 export 'package:etims_tax_service/src/codes/transaction_progres_code.dart';
 export 'package:etims_tax_service/src/models/sale_product_model.dart';
+export 'package:etims_tax_service/src/codes/packaging_type_codes.dart';
+export 'package:etims_tax_service/src/codes/product_type_codes.dart';
+export 'package:etims_tax_service/src/codes/tax_type_codes.dart';
 
 // TODO: Export any libraries intended for clients of this package.
