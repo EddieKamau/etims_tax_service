@@ -287,6 +287,47 @@ class EtimsTaxService {
     }
   }
 
+
+  Future<TaxResponseModel> updateImportItems({
+    required String taskCd,
+    required String dclDe,
+    required int itemSeq,
+    required String hsCd,
+    required String itemClsCd,
+    required String itemCd,
+    required String imptItemSttsCd,
+    String? remark,
+    required String modrNm,
+    required String modrId,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('imports/updateImportItems');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "taskCd": taskCd,
+          "dclDe": dclDe,
+          "itemSeq": itemSeq,
+          "hsCd": hsCd,
+          "itemClsCd": itemClsCd,
+          "itemCd": itemCd,
+          "imptItemSttsCd": imptItemSttsCd,
+          "remark": remark,
+          "modrNm": modrNm,
+          "modrId": modrId
+        })
+      );
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
   
 
   Future<TaxResponseModel> saveItems({
