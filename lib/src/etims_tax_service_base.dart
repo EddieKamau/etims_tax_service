@@ -206,6 +206,50 @@ class EtimsTaxService {
     }
   }
 
+  Future<TaxResponseModel> saveBrancheUsers({
+    required String userId,
+    required String userNm,
+    required String pwd,
+    String? adrs,
+    String? cntc,
+    String? authCd,
+    required String useYn,
+    String? remark,
+    required String regrNm,
+    required String regrId,
+    required String modrNm,
+    required String modrId,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('branches/saveBrancheUsers');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "userId":userId,
+          "userNm":userNm,
+          "pwd":pwd,
+          "adrs":adrs,
+          "cntc":cntc,
+          "authCd":authCd,
+          "useYn": useYn, 
+          "remark":remark,
+          "regrNm":regrNm, 
+          "regrId":regrId,
+          "modrNm": modrNm,
+          "modrId": modrId
+        })
+      );
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
   Future<SaleResponseModel> postSale({
     required String traderInvoiceNumber,
     required int invoiceNumber,
