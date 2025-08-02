@@ -8,6 +8,7 @@ import 'package:etims_tax_service/src/models/sale_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_codes_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -67,6 +68,27 @@ class EtimsTaxService {
         })
       );
       final taxRes = VscuCodesResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+
+  Future<VscuItemClassResponseModel> selectItemsClass({required DateTime lastReqDt})async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('itemClass/selectItemsClass');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "lastReqDt": _formatDate(lastReqDt)
+        })
+      );
+      final taxRes = VscuItemClassResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
