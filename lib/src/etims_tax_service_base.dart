@@ -10,6 +10,7 @@ import 'package:etims_tax_service/src/models/tax_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_branches_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_codes_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_customer_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_imported_items_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_notices_response_model.dart';
@@ -123,6 +124,16 @@ class EtimsTaxService {
     try {
       final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'items/selectItems');
       final taxRes = VscuProductsResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<VscuImportedItemsResponseModel> selectImportItems({required DateTime lastReqDt})async{
+    try {
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'imports/selectImportItems');
+      final taxRes = VscuImportedItemsResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
