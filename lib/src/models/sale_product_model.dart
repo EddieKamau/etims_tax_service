@@ -5,6 +5,7 @@ class SaleProductModel {
     required this.itemCode,
     required this.itemName,
     this.itemClassCode,
+    this.barcode,
     this.packageUnitCode = 'NT', // defaults to Net
     this.quantityUnitCode = 'U', // defaults to pieces/ item[number],
     this.packageQuantity = 1,
@@ -21,6 +22,7 @@ class SaleProductModel {
       itemCode= map['itemCode'].toString(),
       itemName= map['itemName'].toString(),
       itemClassCode= map['itemClassCode']?.toString(),
+      barcode= map['barcode']?.toString(),
       packageUnitCode= map['packageUnitCode']?.toString() ?? 'NT',
       quantityUnitCode= map['quantityUnitCode']?.toString() ?? 'U',
       packageQuantity= double.tryParse(map['packageQuantity'].toString()) ?? 1,
@@ -40,6 +42,7 @@ class SaleProductModel {
   String itemName;
   String? itemClassCode;
   String packageUnitCode;
+  String? barcode;
   String quantityUnitCode;
   double packageQuantity;
   double quantity;
@@ -53,6 +56,7 @@ class SaleProductModel {
     'itemCode': itemCode,
     'itemName': itemName,
     'itemClassCode': itemClassCode,
+    'barcode': barcode,
     'packageUnitCode': packageUnitCode,
     'quantityUnitCode': quantityUnitCode,
     'packageQuantity': packageQuantity,
@@ -91,11 +95,11 @@ class SaleProductPostModel {
   }
 
   Map<String, dynamic> asMap()=>{
-    " itemSeq": index,
+    "itemSeq": index,
     "itemCd": saleProductModel.itemCode, 
     "itemClsCd": saleProductModel.itemClassCode,
     "itemNm": saleProductModel.itemName,
-    "bcd":null,
+    "bcd":saleProductModel.barcode,
     "pkgUnitCd": saleProductModel.packageUnitCode,
     "pkg": saleProductModel.packageQuantity,
     "qtyUnitCd": saleProductModel.quantityUnitCode,

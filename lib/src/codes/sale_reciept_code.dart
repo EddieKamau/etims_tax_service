@@ -6,3 +6,13 @@ enum SaleRecieptCode {
   const SaleRecieptCode(this.code);
 
 }
+
+
+enum PurchaseRecieptCode {
+  purchase('P'),
+  creditNote('R');
+
+  final String code;
+  const PurchaseRecieptCode(this.code);
+
+}

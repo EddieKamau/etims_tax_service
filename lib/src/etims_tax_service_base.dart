@@ -1,9 +1,12 @@
 import 'dart:convert';
 
 import 'package:etims_tax_service/src/codes/payment_method_code.dart';
+import 'package:etims_tax_service/src/codes/registration_type.dart';
 import 'package:etims_tax_service/src/codes/sale_reciept_code.dart';
 import 'package:etims_tax_service/src/codes/tax_type.dart';
 import 'package:etims_tax_service/src/codes/transaction_progres_code.dart';
+import 'package:etims_tax_service/src/codes/transaction_type.dart';
+import 'package:etims_tax_service/src/models/purchase_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_response_model.dart';
 import 'package:etims_tax_service/src/models/tax_response_model.dart';
@@ -532,6 +535,154 @@ class EtimsTaxService {
               "prchrAcptcYn":"Y"
               }, 
           "itemList": saleProducts.toMap()
+      });
+
+    
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: body
+      );
+      final taxRes = SaleResponseModel.fromMap(json.decode(res.body));
+      taxRes.taxableAmountA = taxAmountA;
+      taxRes.taxableAmountB = taxAmountB;
+      taxRes.taxableAmountC = taxAmountC;
+      taxRes.taxableAmountD = taxAmountD;
+      taxRes.taxableAmountE = taxAmountE;
+      print(taxRes.resultCd);
+      print(taxRes.resultMsg);
+      print(taxRes.data);
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+
+
+  Future<TaxResponseModel> savePurchases({
+    required String traderInvoiceNumber,
+    required int invoiceNumber,
+    required int originalInvoiceNumber,
+    String? supplyerTaxPin,
+    String? supplyerBranchId,
+    String? supplyerName,
+    String? spplrInvcNo,
+    String customerPhoneNumber = '',
+    PurchaseRecieptCode purchaseRecieptCode = PurchaseRecieptCode.purchase,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    RegistrationType registrationType = RegistrationType.manual,
+    TransactionType transactionType = TransactionType.normal,
+    TransactionProgresCode transactionProgresCode = TransactionProgresCode.approved,
+    required DateTime purchaseDate,
+    DateTime? validatedDate,
+    DateTime? stockReleaseDate,
+    DateTime? cancelRequestDate,
+    DateTime? canceledDate,
+    DateTime? creditNoteDate,
+    DateTime? warehousingDate,
+    TransactionProgresCode? creditNoteReasonCode,
+    List<PurchaseProductModel> purchaeProducts = const [],
+    String? remarks,
+    required String registrantId,
+    required String registrantName,
+    required String modifierId,
+    required String modifierName,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('trnsPurchase/savePurchases');
+
+    double taxableAmountA = 0;
+    double taxableAmountB = 0;
+    double taxableAmountC = 0;
+    double taxableAmountD = 0;
+    double taxableAmountE = 0;
+
+    double totalTaxableAmount = 0;
+    double totalAmount = 0;
+
+    for (var item in purchaeProducts) {
+      totalAmount += item.quantity * item.price;
+      double tm = (item.quantity * item.price) - item.discountAmount;
+      switch (item.taxType) {
+        case TaxType.a:
+          taxableAmountA += tm;
+          break;
+        case TaxType.b:
+          taxableAmountB += tm;
+          totalTaxableAmount += tm;
+
+          break;
+        case TaxType.c:
+          taxableAmountC += tm;
+          break;
+        case TaxType.d:
+          taxableAmountD += tm;
+          break;
+        case TaxType.e:
+          taxableAmountE += tm;
+          break;
+      }
+    }
+
+    double taxAmountA = taxableAmountA * TaxType.a.value;
+    double taxAmountB = taxableAmountB * TaxType.b.value;
+    double taxAmountC = taxableAmountC * TaxType.c.value;
+    double taxAmountD = taxableAmountD * TaxType.d.value;
+    double taxAmountE = taxableAmountE * TaxType.e.value;
+
+    final String body = json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "trdInvcNo": traderInvoiceNumber,
+          "invcNo": invoiceNumber,
+          "orgInvcNo": originalInvoiceNumber,
+
+          "spplrTin": supplyerTaxPin,
+          "spplrBhfId": supplyerBranchId,
+          "spplrNm": supplyerName,
+          "spplrInvcNo": spplrInvcNo,
+
+          "regTyCd": registrationType.code,
+          "pchsTyCd": transactionType.code,
+          "pchsSttsCd": transactionProgresCode.code,
+          "rcptTyCd": purchaseRecieptCode.code,
+
+          "pmtTyCd": paymentMethod.code,
+          "cfmDt": _formatDate((validatedDate ?? purchaseDate)),
+          "pchsDt": _formatDate(purchaseDate, 8),
+          "cnclReqDt": _formatDate(cancelRequestDate),
+          "cnclDt": _formatDate(canceledDate),
+          "rfdDt": _formatDate(creditNoteDate),
+          "wrhsDt": _formatDate(warehousingDate),
+          "rfdRsnCd": creditNoteReasonCode?.code,
+          "totItemCnt": purchaeProducts.length,
+          "taxblAmtA": taxableAmountA,
+          "taxblAmtB": taxableAmountB,
+          "taxblAmtC": taxableAmountC,
+          "taxblAmtD": taxableAmountD, 
+          "taxblAmtE": taxableAmountE,
+          "taxRtA": TaxType.a.value * 100, 
+          "taxRtB": TaxType.b.value * 100, 
+          "taxRtC":  TaxType.c.value * 100,
+          "taxRtD":  TaxType.d.value * 100, 
+          "taxRtE":  TaxType.e.value * 100,
+          "taxAmtA": taxAmountA,
+          "taxAmtB": taxAmountB,
+          "taxAmtC": taxAmountC,
+          "taxAmtD": taxAmountD, 
+          "taxAmtE": taxAmountE,
+          "totTaxblAmt": totalTaxableAmount,
+          "totTaxAmt": taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE,
+          "totAmt": totalAmount, 
+          "prchrAcptcYn":"Y",
+          "remark": remarks, 
+          "regrId": registrantId, 
+          "regrNm": registrantName,
+          "modrId": modifierId,
+          "modrNm": modifierName, 
+          "itemList": purchaeProducts.toMap()
       });
 
     
