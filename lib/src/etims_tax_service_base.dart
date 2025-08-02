@@ -13,6 +13,7 @@ import 'package:etims_tax_service/src/models/vscu_customer_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_notices_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_products_response_model.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -38,6 +39,25 @@ class EtimsTaxService {
     }
   }
 
+  Future<http.Response> _lookupRequests({required String path, required DateTime lastReqDt})async{
+    try {
+      Uri uri = Uri.parse(baseUrl);
+      uri = uri.resolve(path);
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "lastReqDt": _formatDate(lastReqDt)
+        })
+      );
+      return res;
+    } catch (_) {
+     rethrow; 
+    }
+  }
+
   Future<VscuInitResponseModel> initializeVSCU()async{
     Uri uri = Uri.parse(baseUrl);
     uri = uri.resolve('initializer/selectInitInfo');
@@ -59,18 +79,8 @@ class EtimsTaxService {
   }
 
   Future<VscuCodesResponseModel> selectCodes({required DateTime lastReqDt})async{
-    Uri uri = Uri.parse(baseUrl);
-    uri = uri.resolve('code/selectCodes');
     try {
-      final res = await http.post(
-        uri,
-        headers: _headers,
-        body: json.encode({
-          "tin": companyTaxPin,
-          "bhfId": branchId,
-          "lastReqDt": _formatDate(lastReqDt)
-        })
-      );
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'code/selectCodes');
       final taxRes = VscuCodesResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
@@ -80,18 +90,8 @@ class EtimsTaxService {
 
 
   Future<VscuItemClassResponseModel> selectItemsClass({required DateTime lastReqDt})async{
-    Uri uri = Uri.parse(baseUrl);
-    uri = uri.resolve('itemClass/selectItemsClass');
     try {
-      final res = await http.post(
-        uri,
-        headers: _headers,
-        body: json.encode({
-          "tin": companyTaxPin,
-          "bhfId": branchId,
-          "lastReqDt": _formatDate(lastReqDt)
-        })
-      );
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'itemClass/selectItemsClass');
       final taxRes = VscuItemClassResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
@@ -100,18 +100,8 @@ class EtimsTaxService {
   }
 
   Future<VscuBranchesResponseModel> selectBranches({required DateTime lastReqDt})async{
-    Uri uri = Uri.parse(baseUrl);
-    uri = uri.resolve('branches/selectBranches');
     try {
-      final res = await http.post(
-        uri,
-        headers: _headers,
-        body: json.encode({
-          "tin": companyTaxPin,
-          "bhfId": branchId,
-          "lastReqDt": _formatDate(lastReqDt)
-        })
-      );
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'branches/selectBranches');
       final taxRes = VscuBranchesResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
@@ -120,19 +110,19 @@ class EtimsTaxService {
   }
 
   Future<VscuNoticesResponseModel> selectNotices({required DateTime lastReqDt})async{
-    Uri uri = Uri.parse(baseUrl);
-    uri = uri.resolve('notices/selectNotices');
     try {
-      final res = await http.post(
-        uri,
-        headers: _headers,
-        body: json.encode({
-          "tin": companyTaxPin,
-          "bhfId": branchId,
-          "lastReqDt": _formatDate(lastReqDt)
-        })
-      );
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'notices/selectNotices');
       final taxRes = VscuNoticesResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<VscuProductsResponseModel> selectItems({required DateTime lastReqDt})async{
+    try {
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'items/selectItems');
+      final taxRes = VscuProductsResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
