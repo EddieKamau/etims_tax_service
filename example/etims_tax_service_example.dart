@@ -11,10 +11,10 @@ Future<void> main() async {
 
 
   // lastReqDt: DateTime(2024,01,20)
-  final res = await etimsTaxService.saveBrancheUsers(
-    userId: '999991113', 
-    userNm: 'A123456789Z', 
-    pwd: 'MTEJA LIMITED', 
+  final res = await etimsTaxService.saveBrancheInsurances(
+    isrccCd: '999991113', 
+    isrccNm: 'A123456789Z', 
+    isrcRt: 20, 
     useYn: 'Y', 
     regrNm: 'Admin', 
     regrId: 'Admin', 
