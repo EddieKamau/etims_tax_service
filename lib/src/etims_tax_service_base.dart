@@ -9,6 +9,7 @@ import 'package:etims_tax_service/src/codes/transaction_type.dart';
 import 'package:etims_tax_service/src/models/purchase_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_response_model.dart';
+import 'package:etims_tax_service/src/models/stock_product_model.dart';
 import 'package:etims_tax_service/src/models/tax_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_branches_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_codes_response_model.dart';
@@ -19,6 +20,7 @@ import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart
 import 'package:etims_tax_service/src/models/vscu_notices_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_products_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_sales_purchases_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_stock_response_model.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -148,6 +150,16 @@ class EtimsTaxService {
     try {
       final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'trnsPurchase/selectTrnsPurchaseSales');
       final taxRes = VscuPurchaseSalesResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<VscuStockResponseModel> lookupStockMovement({required DateTime lastReqDt})async{
+    try {
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'stock/selectStockItems');
+      final taxRes = VscuStockResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
@@ -447,7 +459,7 @@ class EtimsTaxService {
     }
   }
 
-  Future<SaleResponseModel> postSale({
+  Future<TaxResponseModel> postSale({
     required String traderInvoiceNumber,
     required int invoiceNumber,
     required int originalInvoiceNumber,
@@ -577,15 +589,7 @@ class EtimsTaxService {
         headers: _headers,
         body: body
       );
-      final taxRes = SaleResponseModel.fromMap(json.decode(res.body));
-      taxRes.taxableAmountA = taxAmountA;
-      taxRes.taxableAmountB = taxAmountB;
-      taxRes.taxableAmountC = taxAmountC;
-      taxRes.taxableAmountD = taxAmountD;
-      taxRes.taxableAmountE = taxAmountE;
-      print(taxRes.resultCd);
-      print(taxRes.resultMsg);
-      print(taxRes.data);
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
@@ -616,7 +620,7 @@ class EtimsTaxService {
     DateTime? creditNoteDate,
     DateTime? warehousingDate,
     TransactionProgresCode? creditNoteReasonCode,
-    List<PurchaseProductModel> purchaeProducts = const [],
+    List<PurchaseProductModel> purchaseProducts = const [],
     String? remarks,
     required String registrantId,
     required String registrantName,
@@ -635,7 +639,7 @@ class EtimsTaxService {
     double totalTaxableAmount = 0;
     double totalAmount = 0;
 
-    for (var item in purchaeProducts) {
+    for (var item in purchaseProducts) {
       totalAmount += item.quantity * item.price;
       double tm = (item.quantity * item.price) - item.discountAmount;
       switch (item.taxType) {
@@ -690,7 +694,7 @@ class EtimsTaxService {
           "rfdDt": _formatDate(creditNoteDate),
           "wrhsDt": _formatDate(warehousingDate),
           "rfdRsnCd": creditNoteReasonCode?.code,
-          "totItemCnt": purchaeProducts.length,
+          "totItemCnt": purchaseProducts.length,
           "taxblAmtA": taxableAmountA,
           "taxblAmtB": taxableAmountB,
           "taxblAmtC": taxableAmountC,
@@ -715,7 +719,7 @@ class EtimsTaxService {
           "regrNm": registrantName,
           "modrId": modifierId,
           "modrNm": modifierName, 
-          "itemList": purchaeProducts.toMap()
+          "itemList": purchaseProducts.toMap()
       });
 
     
@@ -734,6 +738,101 @@ class EtimsTaxService {
       print(taxRes.resultCd);
       print(taxRes.resultMsg);
       print(taxRes.data);
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<TaxResponseModel> saveStockIO({
+    required int storeAndReleasNumber,
+    required int originalStoreAndReleasNumber,
+    RegistrationType registrationType = RegistrationType.manual,
+    String? customerTin,
+    String? customerName,
+    String? customerBranchId,
+    required String storeAndReleaseTypeCode,
+    required DateTime occuredDate,
+    List<StockProductModel> stockProducts = const [],
+    String? remarks,
+    required String registrantId,
+    required String registrantName,
+    required String modifierId,
+    required String modifierName,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('stock/saveStockItems');
+
+    double taxableAmountA = 0;
+    double taxableAmountB = 0;
+    double taxableAmountC = 0;
+    double taxableAmountD = 0;
+    double taxableAmountE = 0;
+
+    double totalTaxableAmount = 0;
+    double totalAmount = 0;
+
+    for (var item in stockProducts) {
+      totalAmount += item.quantity * item.price;
+      double tm = (item.quantity * item.price) - item.discountAmount;
+      switch (item.taxType) {
+        case TaxType.a:
+          taxableAmountA += tm;
+          break;
+        case TaxType.b:
+          taxableAmountB += tm;
+          totalTaxableAmount += tm;
+
+          break;
+        case TaxType.c:
+          taxableAmountC += tm;
+          break;
+        case TaxType.d:
+          taxableAmountD += tm;
+          break;
+        case TaxType.e:
+          taxableAmountE += tm;
+          break;
+      }
+    }
+
+    double taxAmountA = taxableAmountA * TaxType.a.value;
+    double taxAmountB = taxableAmountB * TaxType.b.value;
+    double taxAmountC = taxableAmountC * TaxType.c.value;
+    double taxAmountD = taxableAmountD * TaxType.d.value;
+    double taxAmountE = taxableAmountE * TaxType.e.value;
+
+    final String body = json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "sarNo": storeAndReleasNumber,
+          "orgSarNo": originalStoreAndReleasNumber,
+          "regTyCd": registrationType.code,
+          "custTin": customerTin,
+          "custNm": customerName,
+          "custBhfId": customerBranchId,
+          "sarTyCd": storeAndReleaseTypeCode,
+          "ocrnDt": _formatDate(occuredDate, 8),
+          "totItemCnt": stockProducts.length,
+          "totTaxblAmt": totalTaxableAmount,
+          "totTaxAmt": taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE,
+          "totAmt": totalAmount,
+          "remark": remarks, 
+          "regrId": registrantId, 
+          "regrNm": registrantName,
+          "modrId": modifierId,
+          "modrNm": modifierName, 
+          "itemList": stockProducts.toMap()
+      });
+
+    
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: body
+      );
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
