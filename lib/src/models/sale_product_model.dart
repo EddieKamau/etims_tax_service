@@ -108,7 +108,7 @@ class SaleProductPostModel {
     "splyAmt": saleProductModel.supplyAmount ?? saleProductModel.price,
     "dcRt": discountRate, 
     "dcAmt": saleProductModel.discountAmount,
-    "isr ccCd":null,"isrccNm":null,"isrcRt":null,"isrcAmt":null,
+    "isrccCd":null,"isrccNm":null,"isrcRt":null,"isrcAmt":null,
     "taxTyCd": saleProductModel.taxType.name.toUpperCase(),
     "taxblAmt":taxableAmount,
     "taxAmt":taxableAmount * saleProductModel.taxType.value,

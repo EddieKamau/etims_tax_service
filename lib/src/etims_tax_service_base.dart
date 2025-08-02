@@ -301,6 +301,39 @@ class EtimsTaxService {
     }
   }
 
+  Future<TaxResponseModel> saveStockMaster({
+    required String itemCode,
+    required double remainingQuantity,
+    required String regrNm,
+    required String regrId,
+    required String modrNm,
+    required String modrId,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('stockMaster/saveStockMaster');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "itemCd": itemCode,
+          "rsdQty": remainingQuantity,
+          "regrNm":regrNm, 
+          "regrId":regrId,
+          "modrNm": modrNm,
+          "modrId": modrId,
+
+        })
+      );
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
 
   Future<TaxResponseModel> updateImportItems({
     required String taskCd,
