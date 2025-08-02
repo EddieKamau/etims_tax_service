@@ -276,6 +276,78 @@ class EtimsTaxService {
     }
   }
 
+  
+
+  Future<TaxResponseModel> saveItems({
+    required String itemCd,
+    required String itemClsCd,
+    required String itemTyCd,
+    required String itemNm,
+    String? itemStdNm,
+    required String orgnNatCd,
+    required String pkgUnitCd,
+    required String qtyUnitCd,
+    required String taxTyCd,
+    String? btchNo,
+    String? bcd,
+    required double dftPrc,
+    double? grpPrcL1,
+    double? grpPrcL2,
+    double? grpPrcL3,
+    double? grpPrcL4,
+    double? grpPrcL5,
+    String? addInfo,
+    String? sftyQty,
+    required String isrcAplcbYn,
+    required String useYn,
+    required String regrNm,
+    required String regrId,
+    required String modrNm,
+    required String modrId,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('items/saveItems');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "itemCd": itemCd,
+          "itemClsCd": itemClsCd,
+          "itemTyCd": itemTyCd,
+          "itemNm": itemNm,
+          "itemStdNm": itemStdNm,
+          "orgnNatCd": orgnNatCd,
+          "pkgUnitCd": pkgUnitCd,
+          "qtyUnitCd": qtyUnitCd,
+          "taxTyCd": taxTyCd,
+          "btchNo": btchNo,
+          "bcd": bcd,
+          "dftPrc": dftPrc,
+          "grpPrcL1": grpPrcL1,
+          "grpPrcL2": grpPrcL2,
+          "grpPrcL3": grpPrcL3,
+          "grpPrcL4": grpPrcL4,
+          "grpPrcL5": grpPrcL5,
+          "addInfo": addInfo,
+          "sftyQty": sftyQty,
+          "isrcAplcbYn": isrcAplcbYn,
+          "useYn": useYn, 
+          "regrNm":regrNm, 
+          "regrId":regrId,
+          "modrNm": modrNm,
+          "modrId": modrId
+        })
+      );
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
   Future<SaleResponseModel> postSale({
     required String traderInvoiceNumber,
     required int invoiceNumber,
