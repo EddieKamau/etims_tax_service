@@ -15,6 +15,7 @@ import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_notices_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_products_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_sales_purchases_response_model.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -134,6 +135,16 @@ class EtimsTaxService {
     try {
       final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'imports/selectImportItems');
       final taxRes = VscuImportedItemsResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<VscuPurchaseSalesResponseModel> selectTrnsPurchaseSales({required DateTime lastReqDt})async{
+    try {
+      final res = await _lookupRequests(lastReqDt: lastReqDt, path: 'trnsPurchase/selectTrnsPurchaseSales');
+      final taxRes = VscuPurchaseSalesResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
