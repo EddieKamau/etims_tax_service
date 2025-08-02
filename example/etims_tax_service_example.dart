@@ -9,9 +9,10 @@ Future<void> main() async {
     deviceSerialNumber: 'MXL9193L4F-1'
   );
 
-  final res = await etimsTaxService.selectCustomer(
-    custmTin: 'A987654321Z'
+  final res = await etimsTaxService.selectNotices(
+    lastReqDt: DateTime(2024,01,20)
   );
   print(res.resultCd);
-  print(res.custList);
+  print(res.resultMsg);
+  print(res.noticeList);
 }

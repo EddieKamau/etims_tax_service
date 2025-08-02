@@ -6,10 +6,12 @@ import 'package:etims_tax_service/src/codes/tax_type.dart';
 import 'package:etims_tax_service/src/codes/transaction_progres_code.dart';
 import 'package:etims_tax_service/src/models/sale_product_model.dart';
 import 'package:etims_tax_service/src/models/sale_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_branches_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_codes_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_customer_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_init_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_item_class_response_model.dart';
+import 'package:etims_tax_service/src/models/vscu_notices_response_model.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -90,6 +92,46 @@ class EtimsTaxService {
         })
       );
       final taxRes = VscuItemClassResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<VscuBranchesResponseModel> selectBranches({required DateTime lastReqDt})async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('branches/selectBranches');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "lastReqDt": _formatDate(lastReqDt)
+        })
+      );
+      final taxRes = VscuBranchesResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<VscuNoticesResponseModel> selectNotices({required DateTime lastReqDt})async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('notices/selectNotices');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "lastReqDt": _formatDate(lastReqDt)
+        })
+      );
+      final taxRes = VscuNoticesResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;
