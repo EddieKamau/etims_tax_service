@@ -349,7 +349,7 @@ class EtimsTaxService {
 
   Future<TaxResponseModel> updateImportItems({
     required String taskCd,
-    required String dclDe,
+    required DateTime dclDe,
     required int itemSeq,
     required String hsCd,
     required String itemClsCd,
@@ -369,7 +369,7 @@ class EtimsTaxService {
           "tin": companyTaxPin,
           "bhfId": branchId,
           "taskCd": taskCd,
-          "dclDe": dclDe,
+          "dclDe": _formatDate(dclDe, 8),
           "itemSeq": itemSeq,
           "hsCd": hsCd,
           "itemClsCd": itemClsCd,
@@ -408,7 +408,7 @@ class EtimsTaxService {
     double? grpPrcL4,
     double? grpPrcL5,
     String? addInfo,
-    String? sftyQty,
+    double? sftyQty,
     required String isrcAplcbYn,
     required String useYn,
     required String regrNm,
@@ -459,7 +459,7 @@ class EtimsTaxService {
     }
   }
 
-  Future<TaxResponseModel> postSale({
+  Future<SaleResponseModel> postSale({
     required String traderInvoiceNumber,
     required int invoiceNumber,
     required int originalInvoiceNumber,
@@ -589,7 +589,7 @@ class EtimsTaxService {
         headers: _headers,
         body: body
       );
-      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
+      final taxRes = SaleResponseModel.fromMap(json.decode(res.body));
       return taxRes;
     } catch (_) {
       rethrow;

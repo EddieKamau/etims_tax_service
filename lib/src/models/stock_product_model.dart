@@ -96,15 +96,15 @@ extension StockModelList on List<StockProductModel>{
   List<Map<String, dynamic>> toMap(){
     List<Map<String, dynamic>> items = [];
     for (var i = 0; i < length; i++) {
-      items.add(PurchaseProductPostModel(i+1, this[i]).asMap());
+      items.add(StockProductPostModel(i+1, this[i]).asMap());
     }
 
     return items;
   }
 }
 
-class PurchaseProductPostModel {
-  PurchaseProductPostModel(this.index, this.stockProductModel);
+class StockProductPostModel {
+  StockProductPostModel(this.index, this.stockProductModel);
   int index;
   StockProductModel stockProductModel;
 
