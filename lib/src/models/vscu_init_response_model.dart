@@ -4,9 +4,9 @@ class VscuInitResponseModel extends TaxResponseModel {
   VscuInitResponseModel.fromMap(Map map) : super.fromMap(map){
     Map m = map['data']?['info'] ?? {};
     companyTaxPin = m['tin']?.toString();
-    companyName = m['mgrNm']?.toString();
+    companyName = m['taxprNm']?.toString();
     companyTelphoneNumber = m['mgrTelNo']?.toString();
-    companyName = m['mgrEmail']?.toString();
+    companyEmail = m['mgrEmail']?.toString();
   }
 
   String? companyTaxPin;

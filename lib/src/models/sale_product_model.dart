@@ -11,12 +11,9 @@ class SaleProductModel {
     this.packageQuantity = 1,
     required this.quantity,
     required this.price,
-    this.supplyAmount,
     this.discountAmount = 0,
     this.taxType = TaxType.b,
-  }){
-    supplyAmount ??= price;
-  }
+  });
 
   SaleProductModel.fromMap(Map map):
       itemCode= map['itemCode'].toString(),
@@ -28,7 +25,6 @@ class SaleProductModel {
       packageQuantity= double.tryParse(map['packageQuantity'].toString()) ?? 1,
       quantity= double.tryParse(map['quantity'].toString()) ?? 1,
       price= double.tryParse(map['price'].toString()) ?? 1,
-      supplyAmount= double.tryParse(map['supplyAmount'].toString()) ?? 1,
       discountAmount= double.tryParse(map['discountAmount'].toString()) ?? 0{
         try {
           taxType= TaxType.values.byName(map['taxType'].toString().toLowerCase());
@@ -47,7 +43,7 @@ class SaleProductModel {
   double packageQuantity;
   double quantity;
   double price;
-  double? supplyAmount;
+  double get supplyAmount => (((price * quantity) - discountAmount) * 100).round() / 100;
   double discountAmount;
   TaxType taxType = TaxType.b;
 
@@ -86,12 +82,14 @@ class SaleProductPostModel {
   int index;
   SaleProductModel saleProductModel;
 
-  double get taxableAmount => (saleProductModel.quantity * saleProductModel.price) - saleProductModel.discountAmount;
+  double get taxableAmount => ((saleProductModel.supplyAmount - taxAmount) * 100).round() / 100;
+  double get taxAmountRaw => (saleProductModel.supplyAmount * saleProductModel.taxType.value / (1+ saleProductModel.taxType.value)).toDouble();
+  double get taxAmount => (taxAmountRaw * 100).round() / 100;
   double get discountRate {
     if(saleProductModel.discountAmount == 0){
       return 0;
     }
-    return 100 * saleProductModel.discountAmount/(saleProductModel.quantity * saleProductModel.price);
+    return ((100 * saleProductModel.discountAmount/(saleProductModel.quantity * saleProductModel.price)) * 100).round() / 100;
   }
 
   Map<String, dynamic> asMap()=>{
@@ -105,13 +103,13 @@ class SaleProductPostModel {
     "qtyUnitCd": saleProductModel.quantityUnitCode,
     "qty": saleProductModel.quantity, 
     "prc": saleProductModel.price, 
-    "splyAmt": saleProductModel.supplyAmount ?? saleProductModel.price,
+    "splyAmt": saleProductModel.supplyAmount ,
     "dcRt": discountRate, 
     "dcAmt": saleProductModel.discountAmount,
     "isrccCd":null,"isrccNm":null,"isrcRt":null,"isrcAmt":null,
     "taxTyCd": saleProductModel.taxType.name.toUpperCase(),
     "taxblAmt":taxableAmount,
-    "taxAmt":taxableAmount * saleProductModel.taxType.value,
-    "totAmt": saleProductModel.quantity * saleProductModel.price
+    "taxAmt": taxAmount,
+    "totAmt": saleProductModel.supplyAmount
   };
 }

@@ -11,7 +11,6 @@ class PurchaseProductModel {
     this.packageQuantity = 1,
     required this.quantity,
     required this.price,
-    this.supplyAmount,
     this.discountAmount = 0,
     this.taxType = TaxType.b,
     
@@ -19,10 +18,7 @@ class PurchaseProductModel {
     this.supplyerItemCode,
     this.supplyerItemName,
     this.itemExportDate,
-  }){
-    supplyAmount ??= price;
-  }
-
+  });
   PurchaseProductModel.fromMap(Map map):
       itemCode= map['itemCode'].toString(),
       itemName= map['itemName'].toString(),
@@ -33,7 +29,6 @@ class PurchaseProductModel {
       packageQuantity= double.tryParse(map['packageQuantity'].toString()) ?? 1,
       quantity= double.tryParse(map['quantity'].toString()) ?? 1,
       price= double.tryParse(map['price'].toString()) ?? 1,
-      supplyAmount= double.tryParse(map['supplyAmount'].toString()) ?? 1,
       supplyerItemClassificationCode= map['supplyerItemClassificationCode']?.toString(),
       supplyerItemCode= map['supplyerItemCode']?.toString(),
       supplyerItemName= map['supplyerItemName']?.toString(),
@@ -60,7 +55,7 @@ class PurchaseProductModel {
   double packageQuantity;
   double quantity;
   double price;
-  double? supplyAmount;
+  double get supplyAmount => (((price * quantity) - discountAmount) * 100).round() / 100;
   double discountAmount;
   TaxType taxType = TaxType.b;
 
@@ -108,12 +103,14 @@ class PurchaseProductPostModel {
   int index;
   PurchaseProductModel purchaseProductModel;
 
-  double get taxableAmount => (purchaseProductModel.quantity * purchaseProductModel.price) - purchaseProductModel.discountAmount;
+  double get taxableAmount => ((purchaseProductModel.supplyAmount - taxAmount) * 100).round() / 100;
+  double get taxAmountRaw => (purchaseProductModel.supplyAmount * purchaseProductModel.taxType.value / (1+ purchaseProductModel.taxType.value)).toDouble();
+  double get taxAmount => (taxAmountRaw * 100).round() / 100;
   double get discountRate {
     if(purchaseProductModel.discountAmount == 0){
       return 0;
     }
-    return 100 * purchaseProductModel.discountAmount/(purchaseProductModel.quantity * purchaseProductModel.price);
+    return ((100 * purchaseProductModel.discountAmount/(purchaseProductModel.quantity * purchaseProductModel.price)) * 100).round() / 100;
   }
 
   Map<String, dynamic> asMap()=>{
@@ -127,13 +124,13 @@ class PurchaseProductPostModel {
     "qtyUnitCd": purchaseProductModel.quantityUnitCode,
     "qty": purchaseProductModel.quantity, 
     "prc": purchaseProductModel.price, 
-    "splyAmt": purchaseProductModel.supplyAmount ?? purchaseProductModel.price,
+    "splyAmt": purchaseProductModel.supplyAmount,
     "dcRt": discountRate, 
     "dcAmt": purchaseProductModel.discountAmount,
     "taxTyCd": purchaseProductModel.taxType.name.toUpperCase(),
     "taxblAmt":taxableAmount,
-    "taxAmt":taxableAmount * purchaseProductModel.taxType.value,
-    "totAmt": purchaseProductModel.quantity * purchaseProductModel.price,
+    "taxAmt":taxAmount,
+    "totAmt": purchaseProductModel.supplyAmount,
 
     "spplrItemClsCd": purchaseProductModel.supplyerItemClassificationCode,
     "spplrItemCd": purchaseProductModel.supplyerItemCode,

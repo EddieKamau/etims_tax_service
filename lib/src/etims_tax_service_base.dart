@@ -495,35 +495,44 @@ class EtimsTaxService {
     double totalTaxableAmount = 0;
     double totalAmount = 0;
 
+    double taxAmountA = 0;
+    double taxAmountB = 0;
+    double taxAmountC = 0;
+    double taxAmountD = 0;
+    double taxAmountE = 0;
+
     for (var item in saleProducts) {
-      totalAmount += item.quantity * item.price;
-      double tm = (item.quantity * item.price) - item.discountAmount;
+      totalAmount += item.supplyAmount;
+      double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
+      double taxAmount = (taxAmountRaw * 100).round() / 100;
+      double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
       switch (item.taxType) {
         case TaxType.a:
           taxableAmountA += tm;
+          taxAmountA += taxAmount;
           break;
         case TaxType.b:
           taxableAmountB += tm;
           totalTaxableAmount += tm;
+          taxAmountB += taxAmount;
 
           break;
         case TaxType.c:
           taxableAmountC += tm;
+          taxAmountC += taxAmount;
           break;
         case TaxType.d:
           taxableAmountD += tm;
+          taxAmountD += taxAmount;
           break;
         case TaxType.e:
           taxableAmountE += tm;
+          taxAmountE += taxAmount;
           break;
       }
     }
 
-    double taxAmountA = taxableAmountA * TaxType.a.value;
-    double taxAmountB = taxableAmountB * TaxType.b.value;
-    double taxAmountC = taxableAmountC * TaxType.c.value;
-    double taxAmountD = taxableAmountD * TaxType.d.value;
-    double taxAmountE = taxableAmountE * TaxType.e.value;
+    
 
     final String body = json.encode({
           "tin": companyTaxPin,
@@ -556,12 +565,12 @@ class EtimsTaxService {
           "taxRtD":  TaxType.d.value * 100, 
           "taxRtE":  TaxType.e.value * 100,
           "taxAmtA": taxAmountA,
-          "taxAmtB": taxAmountB,
+          "taxAmtB": double.parse(taxAmountB.toStringAsFixed(2)),
           "taxAmtC": taxAmountC,
           "taxAmtD": taxAmountD, 
           "taxAmtE": taxAmountE,
           "totTaxblAmt": totalTaxableAmount,
-          "totTaxAmt": taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE,
+          "totTaxAmt": double.parse((taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE).toStringAsFixed(2))  ,
           "totAmt": totalAmount, 
           "prchrAcptcYn":"Y",
           "remark": remarks, 
@@ -572,7 +581,7 @@ class EtimsTaxService {
           "receipt":{
               "custTin": customerTaxPin,
               "custMblNo": customerPhoneNumber,
-              "rptNo":1,
+              "rptNo":invoiceNumber,
               "trdeNm": customerName, 
               "adrs":"",
               "topMsg":"Shopwithus",
@@ -584,6 +593,7 @@ class EtimsTaxService {
 
     
     try {
+      print(body);
       final res = await http.post(
         uri,
         headers: _headers,
@@ -599,7 +609,6 @@ class EtimsTaxService {
 
 
   Future<TaxResponseModel> savePurchases({
-    required String traderInvoiceNumber,
     required int invoiceNumber,
     required int originalInvoiceNumber,
     String? supplyerTaxPin,
@@ -639,40 +648,47 @@ class EtimsTaxService {
     double totalTaxableAmount = 0;
     double totalAmount = 0;
 
+    
+    double taxAmountA = 0;
+    double taxAmountB = 0;
+    double taxAmountC = 0;
+    double taxAmountD = 0;
+    double taxAmountE = 0;
+
     for (var item in purchaseProducts) {
       totalAmount += item.quantity * item.price;
-      double tm = (item.quantity * item.price) - item.discountAmount;
+      double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
+      double taxAmount = (taxAmountRaw * 100).round() / 100;
+      double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
       switch (item.taxType) {
         case TaxType.a:
           taxableAmountA += tm;
+          taxAmountA += taxAmount;
           break;
         case TaxType.b:
           taxableAmountB += tm;
           totalTaxableAmount += tm;
+          taxAmountB += taxAmount;
 
           break;
         case TaxType.c:
           taxableAmountC += tm;
+          taxAmountC += taxAmount;
           break;
         case TaxType.d:
           taxableAmountD += tm;
+          taxAmountD += taxAmount;
           break;
         case TaxType.e:
           taxableAmountE += tm;
+          taxAmountE += taxAmount;
           break;
       }
     }
 
-    double taxAmountA = taxableAmountA * TaxType.a.value;
-    double taxAmountB = taxableAmountB * TaxType.b.value;
-    double taxAmountC = taxableAmountC * TaxType.c.value;
-    double taxAmountD = taxableAmountD * TaxType.d.value;
-    double taxAmountE = taxableAmountE * TaxType.e.value;
-
     final String body = json.encode({
           "tin": companyTaxPin,
           "bhfId": branchId,
-          "trdInvcNo": traderInvoiceNumber,
           "invcNo": invoiceNumber,
           "orgInvcNo": originalInvoiceNumber,
 
@@ -706,12 +722,12 @@ class EtimsTaxService {
           "taxRtD":  TaxType.d.value * 100, 
           "taxRtE":  TaxType.e.value * 100,
           "taxAmtA": taxAmountA,
-          "taxAmtB": taxAmountB,
+          "taxAmtB": double.parse(taxAmountB.toStringAsFixed(2)),
           "taxAmtC": taxAmountC,
           "taxAmtD": taxAmountD, 
           "taxAmtE": taxAmountE,
           "totTaxblAmt": totalTaxableAmount,
-          "totTaxAmt": taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE,
+          "totTaxAmt": double.parse(taxAmountB.toStringAsFixed(2)),
           "totAmt": totalAmount, 
           "prchrAcptcYn":"Y",
           "remark": remarks, 
@@ -721,6 +737,10 @@ class EtimsTaxService {
           "modrNm": modifierName, 
           "itemList": purchaseProducts.toMap()
       });
+
+
+      print('.......................');
+      print(body);
 
     
     try {
@@ -772,35 +792,43 @@ class EtimsTaxService {
     double totalTaxableAmount = 0;
     double totalAmount = 0;
 
+    
+    double taxAmountA = 0;
+    double taxAmountB = 0;
+    double taxAmountC = 0;
+    double taxAmountD = 0;
+    double taxAmountE = 0;
+
     for (var item in stockProducts) {
       totalAmount += item.quantity * item.price;
-      double tm = (item.quantity * item.price) - item.discountAmount;
+      double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
+      double taxAmount = (taxAmountRaw * 100).round() / 100;
+      double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
       switch (item.taxType) {
         case TaxType.a:
           taxableAmountA += tm;
+          taxAmountA += taxAmount;
           break;
         case TaxType.b:
           taxableAmountB += tm;
           totalTaxableAmount += tm;
+          taxAmountB += taxAmount;
 
           break;
         case TaxType.c:
           taxableAmountC += tm;
+          taxAmountC += taxAmount;
           break;
         case TaxType.d:
           taxableAmountD += tm;
+          taxAmountD += taxAmount;
           break;
         case TaxType.e:
           taxableAmountE += tm;
+          taxAmountE += taxAmount;
           break;
       }
     }
-
-    double taxAmountA = taxableAmountA * TaxType.a.value;
-    double taxAmountB = taxableAmountB * TaxType.b.value;
-    double taxAmountC = taxableAmountC * TaxType.c.value;
-    double taxAmountD = taxableAmountD * TaxType.d.value;
-    double taxAmountE = taxableAmountE * TaxType.e.value;
 
     final String body = json.encode({
           "tin": companyTaxPin,
@@ -827,6 +855,7 @@ class EtimsTaxService {
 
     
     try {
+      print(body);
       final res = await http.post(
         uri,
         headers: _headers,

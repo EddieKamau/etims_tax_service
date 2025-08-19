@@ -11,7 +11,6 @@ class StockProductModel {
     this.packageQuantity = 1,
     required this.quantity,
     required this.price,
-    this.supplyAmount,
     this.discountAmount = 0,
     this.taxType = TaxType.b,
     
@@ -19,9 +18,7 @@ class StockProductModel {
     this.supplyerItemCode,
     this.supplyerItemName,
     this.itemExportDate,
-  }){
-    supplyAmount ??= price;
-  }
+  });
 
   StockProductModel.fromMap(Map map):
       itemCode= map['itemCode'].toString(),
@@ -33,7 +30,6 @@ class StockProductModel {
       packageQuantity= double.tryParse(map['packageQuantity'].toString()) ?? 1,
       quantity= double.tryParse(map['quantity'].toString()) ?? 1,
       price= double.tryParse(map['price'].toString()) ?? 1,
-      supplyAmount= double.tryParse(map['supplyAmount'].toString()) ?? 1,
       supplyerItemClassificationCode= map['supplyerItemClassificationCode']?.toString(),
       supplyerItemCode= map['supplyerItemCode']?.toString(),
       supplyerItemName= map['supplyerItemName']?.toString(),
@@ -60,7 +56,7 @@ class StockProductModel {
   double packageQuantity;
   double quantity;
   double price;
-  double? supplyAmount;
+  double get supplyAmount => (((price * quantity) - discountAmount) * 100).round() / 100;
   double discountAmount;
   TaxType taxType = TaxType.b;
 
@@ -108,7 +104,9 @@ class StockProductPostModel {
   int index;
   StockProductModel stockProductModel;
 
-  double get taxableAmount => (stockProductModel.quantity * stockProductModel.price) - stockProductModel.discountAmount;
+  double get taxableAmount => ((stockProductModel.supplyAmount - taxAmount) * 100).round() / 100;
+  double get taxAmountRaw => (stockProductModel.supplyAmount * stockProductModel.taxType.value / (1+ stockProductModel.taxType.value)).toDouble();
+  double get taxAmount => (taxAmountRaw * 100).round() / 100;
   double get discountRate {
     if(stockProductModel.discountAmount == 0){
       return 0;
@@ -128,12 +126,12 @@ class StockProductPostModel {
     "qty": stockProductModel.quantity, 
     "itemExprDt": _formatDate(stockProductModel.itemExportDate),
     "prc": stockProductModel.price, 
-    "splyAmt": stockProductModel.supplyAmount ?? stockProductModel.price,
+    "splyAmt": stockProductModel.supplyAmount,
     "totDcAmt": stockProductModel.discountAmount,
     "taxblAmt": taxableAmount,
     "taxTyCd": stockProductModel.taxType.name.toUpperCase(),
-    "taxAmt":taxableAmount * stockProductModel.taxType.value,
-    "totAmt": stockProductModel.quantity * stockProductModel.price,
+    "taxAmt":taxAmount,
+    "totAmt": stockProductModel.supplyAmount,
   };
 }
 
