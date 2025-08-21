@@ -555,7 +555,7 @@ class EtimsTaxService {
           "rfdRsnCd": creditNoteReasonCode?.code,
           "totItemCnt": saleProducts.length,
           "taxblAmtA": taxableAmountA,
-          "taxblAmtB": taxableAmountB,
+          "taxblAmtB": double.parse(taxableAmountB.toStringAsFixed(2)),
           "taxblAmtC": taxableAmountC,
           "taxblAmtD": taxableAmountD, 
           "taxblAmtE": taxableAmountE,
@@ -712,7 +712,7 @@ class EtimsTaxService {
           "rfdRsnCd": creditNoteReasonCode?.code,
           "totItemCnt": purchaseProducts.length,
           "taxblAmtA": taxableAmountA,
-          "taxblAmtB": taxableAmountB,
+          "taxblAmtB": double.parse(taxableAmountB.toStringAsFixed(2)),
           "taxblAmtC": taxableAmountC,
           "taxblAmtD": taxableAmountD, 
           "taxblAmtE": taxableAmountE,
@@ -726,7 +726,7 @@ class EtimsTaxService {
           "taxAmtC": taxAmountC,
           "taxAmtD": taxAmountD, 
           "taxAmtE": taxAmountE,
-          "totTaxblAmt": totalTaxableAmount,
+          "totTaxblAmt": double.parse(totalTaxableAmount.toStringAsFixed(2)),
           "totTaxAmt": double.parse(taxAmountB.toStringAsFixed(2)),
           "totAmt": totalAmount, 
           "prchrAcptcYn":"Y",
@@ -780,6 +780,7 @@ class EtimsTaxService {
     required String modifierId,
     required String modifierName,
   })async{
+    List<StockProductModel> _stockProducts = stockProducts.where((x)=>x.itemTypeCode != '03').toList();
     Uri uri = Uri.parse(baseUrl);
     uri = uri.resolve('stock/saveStockItems');
 
@@ -799,11 +800,13 @@ class EtimsTaxService {
     double taxAmountD = 0;
     double taxAmountE = 0;
 
-    for (var item in stockProducts) {
-      totalAmount += item.quantity * item.price;
+    for (var item in _stockProducts) {
+      totalAmount += item.supplyAmount;
       double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
       double taxAmount = (taxAmountRaw * 100).round() / 100;
       double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
+
+
       switch (item.taxType) {
         case TaxType.a:
           taxableAmountA += tm;
@@ -830,6 +833,7 @@ class EtimsTaxService {
       }
     }
 
+
     final String body = json.encode({
           "tin": companyTaxPin,
           "bhfId": branchId,
@@ -841,16 +845,16 @@ class EtimsTaxService {
           "custBhfId": customerBranchId,
           "sarTyCd": storeAndReleaseTypeCode,
           "ocrnDt": _formatDate(occuredDate, 8),
-          "totItemCnt": stockProducts.length,
-          "totTaxblAmt": totalTaxableAmount,
-          "totTaxAmt": taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE,
+          "totItemCnt": _stockProducts.length,
+          "totTaxblAmt": totalTaxableAmount, 
+          "totTaxAmt": ((taxAmountB + taxAmountC + taxAmountD + taxAmountE) * 100).round() / 100,
           "totAmt": totalAmount,
           "remark": remarks, 
           "regrId": registrantId, 
           "regrNm": registrantName,
           "modrId": modifierId,
           "modrNm": modifierName, 
-          "itemList": stockProducts.toMap()
+          "itemList": _stockProducts.toMap()
       });
 
     
