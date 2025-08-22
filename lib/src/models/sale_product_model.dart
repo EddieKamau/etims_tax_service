@@ -5,6 +5,7 @@ class SaleProductModel {
     required this.itemCode,
     required this.itemName,
     this.itemClassCode,
+    this.itemTypeCode,
     this.barcode,
     this.packageUnitCode = 'NT', // defaults to Net
     this.quantityUnitCode = 'U', // defaults to pieces/ item[number],
@@ -19,6 +20,7 @@ class SaleProductModel {
       itemCode= map['itemCode'].toString(),
       itemName= map['itemName'].toString(),
       itemClassCode= map['itemClassCode']?.toString(),
+      itemTypeCode= map['itemTypeCode']?.toString(),
       barcode= map['barcode']?.toString(),
       packageUnitCode= map['packageUnitCode']?.toString() ?? 'NT',
       quantityUnitCode= map['quantityUnitCode']?.toString() ?? 'U',
@@ -37,6 +39,7 @@ class SaleProductModel {
   String itemCode;
   String itemName;
   String? itemClassCode;
+  String? itemTypeCode;
   String packageUnitCode;
   String? barcode;
   String quantityUnitCode;
@@ -52,6 +55,7 @@ class SaleProductModel {
     'itemCode': itemCode,
     'itemName': itemName,
     'itemClassCode': itemClassCode,
+    'itemTypeCode': itemTypeCode,
     'barcode': barcode,
     'packageUnitCode': packageUnitCode,
     'quantityUnitCode': quantityUnitCode,

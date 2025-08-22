@@ -615,6 +615,7 @@ class EtimsTaxService {
     String? supplyerBranchId,
     String? supplyerName,
     String? spplrInvcNo,
+    String? spplrSdcId,
     String customerPhoneNumber = '',
     PurchaseRecieptCode purchaseRecieptCode = PurchaseRecieptCode.purchase,
     PaymentMethod paymentMethod = PaymentMethod.cash,
@@ -696,6 +697,7 @@ class EtimsTaxService {
           "spplrBhfId": supplyerBranchId,
           "spplrNm": supplyerName,
           "spplrInvcNo": spplrInvcNo,
+          "spplrSdcId": spplrSdcId,
 
           "regTyCd": registrationType.code,
           "pchsTyCd": transactionType.code,
@@ -780,7 +782,7 @@ class EtimsTaxService {
     required String modifierId,
     required String modifierName,
   })async{
-    List<StockProductModel> _stockProducts = stockProducts.where((x)=>x.itemTypeCode != '03').toList();
+    List<StockProductModel> _stockProducts = stockProducts.where((x)=>int.tryParse(x.itemTypeCode ?? '0') != 3).toList();
     Uri uri = Uri.parse(baseUrl);
     uri = uri.resolve('stock/saveStockItems');
 
