@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:etims_tax_service/src/codes/credit_note_reason_code.dart';
 import 'package:etims_tax_service/src/codes/payment_method_code.dart';
 import 'package:etims_tax_service/src/codes/registration_type.dart';
 import 'package:etims_tax_service/src/codes/sale_reciept_code.dart';
@@ -475,7 +476,7 @@ class EtimsTaxService {
     DateTime? cancelRequestDate,
     DateTime? canceledDate,
     DateTime? creditNoteDate,
-    TransactionProgresCode? creditNoteReasonCode,
+    CreditNoteReasonCode? creditNoteReasonCode,
     List<SaleProductModel> saleProducts = const [],
     String? remarks,
     String registrantId = '',
@@ -629,7 +630,7 @@ class EtimsTaxService {
     DateTime? canceledDate,
     DateTime? creditNoteDate,
     DateTime? warehousingDate,
-    TransactionProgresCode? creditNoteReasonCode,
+    CreditNoteReasonCode? creditNoteReasonCode,
     List<PurchaseProductModel> purchaseProducts = const [],
     String? remarks,
     required String registrantId,

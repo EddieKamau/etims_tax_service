@@ -18,5 +18,6 @@ export 'package:etims_tax_service/src/codes/product_type_codes.dart';
 export 'package:etims_tax_service/src/codes/tax_type_codes.dart';
 export 'package:etims_tax_service/src/codes/registration_type.dart';
 export 'package:etims_tax_service/src/models/tax_response_model.dart';
+export 'package:etims_tax_service/src/codes/credit_note_reason_code.dart';
 
 // TODO: Export any libraries intended for clients of this package.

@@ -67,6 +67,21 @@ class SaleProductModel {
     'taxType': taxType.name,
     };
   }
+
+  SaleProductModel get copy => SaleProductModel(
+    itemCode: itemCode,
+    itemName: itemName,
+    itemClassCode: itemClassCode,
+    itemTypeCode: itemTypeCode,
+    barcode: barcode,
+    packageUnitCode: packageUnitCode,
+    quantityUnitCode: quantityUnitCode,
+    packageQuantity: packageQuantity,
+    quantity: quantity,
+    price: price,
+    discountAmount: discountAmount,
+    taxType: taxType,
+  );
 }
 
 
