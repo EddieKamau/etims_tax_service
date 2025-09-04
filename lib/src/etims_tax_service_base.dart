@@ -22,6 +22,7 @@ import 'package:etims_tax_service/src/models/vscu_notices_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_products_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_sales_purchases_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_stock_response_model.dart';
+import 'package:etims_tax_service/src/utils/double_formater.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -555,24 +556,24 @@ class EtimsTaxService {
           "rfdDt": _formatDate(creditNoteDate),
           "rfdRsnCd": creditNoteReasonCode?.code,
           "totItemCnt": saleProducts.length,
-          "taxblAmtA": taxableAmountA,
-          "taxblAmtB": double.parse(taxableAmountB.toStringAsFixed(2)),
-          "taxblAmtC": taxableAmountC,
-          "taxblAmtD": taxableAmountD, 
-          "taxblAmtE": taxableAmountE,
+          "taxblAmtA": taxableAmountA.toDecimalPlaces(2),
+          "taxblAmtB": taxableAmountB.toDecimalPlaces(2),
+          "taxblAmtC": taxableAmountC.toDecimalPlaces(2),
+          "taxblAmtD": taxableAmountD.toDecimalPlaces(2), 
+          "taxblAmtE": taxableAmountE.toDecimalPlaces(2),
           "taxRtA": TaxType.a.value * 100, 
           "taxRtB": TaxType.b.value * 100, 
           "taxRtC":  TaxType.c.value * 100,
           "taxRtD":  TaxType.d.value * 100, 
           "taxRtE":  TaxType.e.value * 100,
-          "taxAmtA": taxAmountA,
-          "taxAmtB": double.parse(taxAmountB.toStringAsFixed(2)),
-          "taxAmtC": taxAmountC,
-          "taxAmtD": taxAmountD, 
-          "taxAmtE": taxAmountE,
-          "totTaxblAmt": totalTaxableAmount,
-          "totTaxAmt": double.parse((taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE).toStringAsFixed(2))  ,
-          "totAmt": totalAmount, 
+          "taxAmtA": taxAmountA.toDecimalPlaces(2),
+          "taxAmtB": taxAmountB.toDecimalPlaces(2),
+          "taxAmtC": taxAmountC.toDecimalPlaces(2),
+          "taxAmtD": taxAmountD.toDecimalPlaces(2), 
+          "taxAmtE": taxAmountE.toDecimalPlaces(2),
+          "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2),
+          "totTaxAmt": (taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE).toDecimalPlaces(2)  ,
+          "totAmt": totalAmount.toDecimalPlaces(2), 
           "prchrAcptcYn":"Y",
           "remark": remarks, 
           "regrId": registrantId, 
@@ -714,24 +715,24 @@ class EtimsTaxService {
           "wrhsDt": _formatDate(warehousingDate),
           "rfdRsnCd": creditNoteReasonCode?.code,
           "totItemCnt": purchaseProducts.length,
-          "taxblAmtA": taxableAmountA,
-          "taxblAmtB": double.parse(taxableAmountB.toStringAsFixed(2)),
-          "taxblAmtC": taxableAmountC,
-          "taxblAmtD": taxableAmountD, 
-          "taxblAmtE": taxableAmountE,
+          "taxblAmtA": taxableAmountA.toDecimalPlaces(2),
+          "taxblAmtB": taxableAmountB.toDecimalPlaces(2),
+          "taxblAmtC": taxableAmountC.toDecimalPlaces(2),
+          "taxblAmtD": taxableAmountD.toDecimalPlaces(2), 
+          "taxblAmtE": taxableAmountE.toDecimalPlaces(2),
           "taxRtA": TaxType.a.value * 100, 
           "taxRtB": TaxType.b.value * 100, 
           "taxRtC":  TaxType.c.value * 100,
           "taxRtD":  TaxType.d.value * 100, 
           "taxRtE":  TaxType.e.value * 100,
-          "taxAmtA": taxAmountA,
-          "taxAmtB": double.parse(taxAmountB.toStringAsFixed(2)),
-          "taxAmtC": taxAmountC,
-          "taxAmtD": taxAmountD, 
-          "taxAmtE": taxAmountE,
-          "totTaxblAmt": double.parse(totalTaxableAmount.toStringAsFixed(2)),
-          "totTaxAmt": double.parse(taxAmountB.toStringAsFixed(2)),
-          "totAmt": totalAmount, 
+          "taxAmtA": taxAmountA.toDecimalPlaces(2),
+          "taxAmtB": taxAmountB.toDecimalPlaces(2),
+          "taxAmtC": taxAmountC.toDecimalPlaces(2),
+          "taxAmtD": taxAmountD.toDecimalPlaces(2), 
+          "taxAmtE": taxAmountE.toDecimalPlaces(2),
+          "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2),
+          "totTaxAmt": taxAmountB.toDecimalPlaces(2),
+          "totAmt": totalAmount.toDecimalPlaces(2), 
           "prchrAcptcYn":"Y",
           "remark": remarks, 
           "regrId": registrantId, 
@@ -787,11 +788,7 @@ class EtimsTaxService {
     Uri uri = Uri.parse(baseUrl);
     uri = uri.resolve('stock/saveStockItems');
 
-    double taxableAmountA = 0;
-    double taxableAmountB = 0;
-    double taxableAmountC = 0;
-    double taxableAmountD = 0;
-    double taxableAmountE = 0;
+
 
     double totalTaxableAmount = 0;
     double totalAmount = 0;
@@ -812,25 +809,20 @@ class EtimsTaxService {
 
       switch (item.taxType) {
         case TaxType.a:
-          taxableAmountA += tm;
           taxAmountA += taxAmount;
           break;
         case TaxType.b:
-          taxableAmountB += tm;
           totalTaxableAmount += tm;
           taxAmountB += taxAmount;
 
           break;
         case TaxType.c:
-          taxableAmountC += tm;
           taxAmountC += taxAmount;
           break;
         case TaxType.d:
-          taxableAmountD += tm;
           taxAmountD += taxAmount;
           break;
         case TaxType.e:
-          taxableAmountE += tm;
           taxAmountE += taxAmount;
           break;
       }
@@ -849,9 +841,9 @@ class EtimsTaxService {
           "sarTyCd": storeAndReleaseTypeCode,
           "ocrnDt": _formatDate(occuredDate, 8),
           "totItemCnt": _stockProducts.length,
-          "totTaxblAmt": totalTaxableAmount, 
-          "totTaxAmt": ((taxAmountB + taxAmountC + taxAmountD + taxAmountE) * 100).round() / 100,
-          "totAmt": totalAmount,
+          "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2), 
+          "totTaxAmt": ((taxAmountA +taxAmountB + taxAmountC + taxAmountD + taxAmountE) * 100).round() / 100,
+          "totAmt": totalAmount.toDecimalPlaces(2),
           "remark": remarks, 
           "regrId": registrantId, 
           "regrNm": registrantName,

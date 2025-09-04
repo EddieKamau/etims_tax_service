@@ -1,4 +1,5 @@
 import 'package:etims_tax_service/src/codes/tax_type.dart';
+import 'package:etims_tax_service/src/utils/double_formater.dart';
 
 class PurchaseProductModel {
   PurchaseProductModel({
@@ -127,14 +128,14 @@ class PurchaseProductPostModel {
     "pkg": purchaseProductModel.packageQuantity,
     "qtyUnitCd": purchaseProductModel.quantityUnitCode,
     "qty": purchaseProductModel.quantity, 
-    "prc": purchaseProductModel.price, 
-    "splyAmt": purchaseProductModel.supplyAmount,
-    "dcRt": discountRate, 
-    "dcAmt": purchaseProductModel.discountAmount,
+    "prc": purchaseProductModel.price.toDecimalPlaces(2), 
+    "splyAmt": purchaseProductModel.supplyAmount.toDecimalPlaces(2),
+    "dcRt": discountRate.toDecimalPlaces(2), 
+    "dcAmt": purchaseProductModel.discountAmount.toDecimalPlaces(2),
     "taxTyCd": purchaseProductModel.taxType.name.toUpperCase(),
-    "taxblAmt":taxableAmount,
-    "taxAmt":taxAmount,
-    "totAmt": purchaseProductModel.supplyAmount,
+    "taxblAmt":taxableAmount.toDecimalPlaces(2),
+    "taxAmt":taxAmount.toDecimalPlaces(2),
+    "totAmt": purchaseProductModel.supplyAmount.toDecimalPlaces(2),
 
     "spplrItemClsCd": purchaseProductModel.supplyerItemClassificationCode,
     "spplrItemCd": purchaseProductModel.supplyerItemCode,

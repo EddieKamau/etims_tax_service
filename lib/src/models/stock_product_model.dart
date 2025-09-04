@@ -1,4 +1,5 @@
 import 'package:etims_tax_service/src/codes/tax_type.dart';
+import 'package:etims_tax_service/src/utils/double_formater.dart';
 
 class StockProductModel {
   StockProductModel({
@@ -78,9 +79,9 @@ class StockProductModel {
     'quantityUnitCode': quantityUnitCode,
     'packageQuantity': packageQuantity,
     'quantity': quantity,
-    'price': price,
-    'supplyAmount': supplyAmount,
-    'discountAmount': discountAmount,
+    'price': price.toDecimalPlaces(2),
+    'supplyAmount': supplyAmount.toDecimalPlaces(2),
+    'discountAmount': discountAmount.toDecimalPlaces(2),
     'taxType': taxType.name.toUpperCase(),
     'supplyerItemClassificationCode': supplyerItemClassificationCode,
     'supplyerItemCode': supplyerItemCode,
@@ -128,13 +129,13 @@ class StockProductPostModel {
     "qtyUnitCd": stockProductModel.quantityUnitCode,
     "qty": stockProductModel.quantity, 
     "itemExprDt": _formatDate(stockProductModel.itemExportDate),
-    "prc": stockProductModel.price, 
-    "splyAmt": stockProductModel.supplyAmount,
-    "totDcAmt": stockProductModel.discountAmount,
-    "taxblAmt": taxableAmount,
+    "prc": stockProductModel.price.toDecimalPlaces(2), 
+    "splyAmt": stockProductModel.supplyAmount.toDecimalPlaces(2),
+    "totDcAmt": stockProductModel.discountAmount.toDecimalPlaces(2),
+    "taxblAmt": taxableAmount.toDecimalPlaces(2),
     "taxTyCd": stockProductModel.taxType.name.toUpperCase(),
-    "taxAmt":taxAmount,
-    "totAmt": stockProductModel.supplyAmount,
+    "taxAmt":taxAmount.toDecimalPlaces(2),
+    "totAmt": stockProductModel.supplyAmount.toDecimalPlaces(2),
   };
 }
 
