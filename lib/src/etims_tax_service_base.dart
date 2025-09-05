@@ -389,6 +389,37 @@ class EtimsTaxService {
     }
   }
 
+
+  Future<TaxResponseModel> saveItemComposition({
+    required String itemCode,
+    required String compositionItemItemCode,
+    required double compositionItemQuantity,
+    required String regrId,
+    required String regrNm,
+  })async{
+    Uri uri = Uri.parse(baseUrl);
+    uri = uri.resolve('items/saveItemComposition');
+    try {
+      final res = await http.post(
+        uri,
+        headers: _headers,
+        body: json.encode({
+          "tin": companyTaxPin,
+          "bhfId": branchId,
+          "itemCd": itemCode,
+          "cpstItemCd": compositionItemItemCode,
+          "cpstQty": compositionItemQuantity.toDecimalPlaces(2),
+          "regrId": regrId,
+          "regrNm": regrNm
+        })
+      );
+      final taxRes = TaxResponseModel.fromMap(json.decode(res.body));
+      return taxRes;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
   
 
   Future<TaxResponseModel> saveItems({
