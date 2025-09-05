@@ -15,12 +15,19 @@ class PurchaseProductModel {
     required this.price,
     this.discountAmount = 0,
     this.taxType = TaxType.b,
+    this.providedSupplyAmount,
     
     this.supplyerItemClassificationCode,
     this.supplyerItemCode,
     this.supplyerItemName,
     this.itemExportDate,
-  });
+  }){
+    if(providedSupplyAmount != null){
+      if (quantity == 0) {
+        quantity = (providedSupplyAmount!/price).toDecimalPlaces(2);
+      }
+    }
+  }
   PurchaseProductModel.fromMap(Map map):
       itemCode= map['itemCode'].toString(),
       itemName= map['itemName'].toString(),
@@ -37,6 +44,15 @@ class PurchaseProductModel {
       supplyerItemName= map['supplyerItemName']?.toString(),
       itemExportDate= map['itemExportDate'] == null ? null : DateTime.tryParse(map['itemExportDate'].toString()),
       discountAmount= double.tryParse(map['discountAmount'].toString()) ?? 0{
+
+        if(map['supplyAmount'] != null){
+          providedSupplyAmount = double.tryParse(map['supplyAmount'].toString());
+          if(providedSupplyAmount != null){
+            if (quantity == 0) {
+              quantity = (providedSupplyAmount!/price).toDecimalPlaces(2);
+            }
+          }
+        }
         try {
           taxType= TaxType.values.byName(map['taxType'].toString().toLowerCase());
         } catch (_) {
@@ -59,7 +75,8 @@ class PurchaseProductModel {
   double packageQuantity;
   double quantity;
   double price;
-  double get supplyAmount => (((price * quantity) - discountAmount) * 100).round() / 100;
+  double? providedSupplyAmount;
+  double get supplyAmount => providedSupplyAmount ?? (((price * quantity) - discountAmount) * 100).round() / 100;
   double discountAmount;
   TaxType taxType = TaxType.b;
 
