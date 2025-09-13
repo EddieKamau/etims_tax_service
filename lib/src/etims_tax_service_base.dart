@@ -333,7 +333,7 @@ class EtimsTaxService {
           "tin": companyTaxPin,
           "bhfId": branchId,
           "itemCd": itemCode,
-          "rsdQty": remainingQuantity,
+          "rsdQty": remainingQuantity.toDecimalPlaces(2),
           "regrNm":regrNm, 
           "regrId":regrId,
           "modrNm": modrNm,
