@@ -633,6 +633,15 @@ class EtimsTaxService {
         body: body
       );
       final taxRes = SaleResponseModel.fromMap(json.decode(res.body));
+      taxRes.taxableAmountA = taxableAmountA;
+      taxRes.taxableAmountB = taxableAmountB;
+      taxRes.taxableAmountC = taxableAmountC;
+      taxRes.taxableAmountD = taxableAmountD;
+
+      taxRes.taxAmountA = taxAmountA;
+      taxRes.taxAmountB = taxAmountB;
+      taxRes.taxAmountC = taxAmountC;
+      taxRes.taxAmountD = taxAmountD;
       return taxRes;
     } catch (_) {
       rethrow;
