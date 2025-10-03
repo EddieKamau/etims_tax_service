@@ -492,7 +492,7 @@ class EtimsTaxService {
     }
   }
 
-  Future<SaleResponseModel> postSale({
+  Future<({SaleResponseModel taxRes, String invoice})> postSale({
     required String traderInvoiceNumber,
     required int invoiceNumber,
     required int originalInvoiceNumber,
@@ -527,6 +527,7 @@ class EtimsTaxService {
 
     double totalTaxableAmount = 0;
     double totalAmount = 0;
+    double totalDiscountAmount = 0;
 
     double taxAmountA = 0;
     double taxAmountB = 0;
@@ -539,6 +540,7 @@ class EtimsTaxService {
       double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
       double taxAmount = (taxAmountRaw * 100).round() / 100;
       double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
+      totalDiscountAmount += item.discountAmount;
       switch (item.taxType) {
         case TaxType.a:
           taxableAmountA += tm;
@@ -605,6 +607,7 @@ class EtimsTaxService {
           "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2),
           "totTaxAmt": (taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE).toDecimalPlaces(2)  ,
           "totAmt": totalAmount.toDecimalPlaces(2), 
+          "totalDiscountAmount": totalDiscountAmount.toDecimalPlaces(2), 
           "prchrAcptcYn":"Y",
           "remark": remarks, 
           "regrId": registrantId, 
@@ -642,7 +645,7 @@ class EtimsTaxService {
       taxRes.taxAmountB = taxAmountB;
       taxRes.taxAmountC = taxAmountC;
       taxRes.taxAmountD = taxAmountD;
-      return taxRes;
+      return (taxRes: taxRes, invoice: body );
     } catch (_) {
       rethrow;
     }
