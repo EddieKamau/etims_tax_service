@@ -25,9 +25,11 @@ class SaleResponseModel extends TaxResponseModel {
   double taxableAmountC = 0;
   double taxableAmountD = 0;
   double taxableAmountE = 0;
+  double taxableAmountF = 0;
 
   double taxAmountA = 0;
   double taxAmountB = 0;
   double taxAmountC = 0;
   double taxAmountD = 0;
+  double taxAmountF = 0;
 }

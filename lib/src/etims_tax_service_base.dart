@@ -524,6 +524,7 @@ class EtimsTaxService {
     double taxableAmountC = 0;
     double taxableAmountD = 0;
     double taxableAmountE = 0;
+    double taxableAmountF = 0;
 
     double totalTaxableAmount = 0;
     double totalAmount = 0;
@@ -534,6 +535,7 @@ class EtimsTaxService {
     double taxAmountC = 0;
     double taxAmountD = 0;
     double taxAmountE = 0;
+    double taxAmountF = 0;
 
     for (var item in saleProducts) {
       totalAmount += item.supplyAmount;
@@ -550,6 +552,10 @@ class EtimsTaxService {
           taxableAmountB += tm;
           totalTaxableAmount += tm;
           taxAmountB += taxAmount;
+        case TaxType.f:
+          taxableAmountF += tm;
+          totalTaxableAmount += tm;
+          taxAmountF += taxAmount;
 
           break;
         case TaxType.c:
@@ -594,18 +600,21 @@ class EtimsTaxService {
           "taxblAmtC": taxableAmountC.toDecimalPlaces(2),
           "taxblAmtD": taxableAmountD.toDecimalPlaces(2), 
           "taxblAmtE": taxableAmountE.toDecimalPlaces(2),
+          "taxblAmtF": taxableAmountF.toDecimalPlaces(2),
           "taxRtA": TaxType.a.value * 100, 
           "taxRtB": TaxType.b.value * 100, 
           "taxRtC":  TaxType.c.value * 100,
           "taxRtD":  TaxType.d.value * 100, 
           "taxRtE":  TaxType.e.value * 100,
+          "taxRtF":  TaxType.f.value * 100,
           "taxAmtA": taxAmountA.toDecimalPlaces(2),
           "taxAmtB": taxAmountB.toDecimalPlaces(2),
           "taxAmtC": taxAmountC.toDecimalPlaces(2),
           "taxAmtD": taxAmountD.toDecimalPlaces(2), 
           "taxAmtE": taxAmountE.toDecimalPlaces(2),
+          "taxAmtF": taxAmountF.toDecimalPlaces(2),
           "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2),
-          "totTaxAmt": (taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE).toDecimalPlaces(2)  ,
+          "totTaxAmt": (taxAmountA + taxAmountB + taxAmountC + taxAmountD + taxAmountE + taxAmountF).toDecimalPlaces(2)  ,
           "totAmt": totalAmount.toDecimalPlaces(2), 
           "totalDiscountAmount": totalDiscountAmount.toDecimalPlaces(2), 
           "prchrAcptcYn":"Y",
@@ -640,11 +649,13 @@ class EtimsTaxService {
       taxRes.taxableAmountB = taxableAmountB;
       taxRes.taxableAmountC = taxableAmountC;
       taxRes.taxableAmountD = taxableAmountD;
+      taxRes.taxableAmountF = taxableAmountF;
 
       taxRes.taxAmountA = taxAmountA;
       taxRes.taxAmountB = taxAmountB;
       taxRes.taxAmountC = taxAmountC;
       taxRes.taxAmountD = taxAmountD;
+      taxRes.taxAmountF = taxAmountF;
       return (taxRes: taxRes, invoice: body );
     } catch (_) {
       rethrow;
@@ -690,6 +701,7 @@ class EtimsTaxService {
     double taxableAmountC = 0;
     double taxableAmountD = 0;
     double taxableAmountE = 0;
+    double taxableAmountF = 0;
 
     double totalTaxableAmount = 0;
     double totalAmount = 0;
@@ -700,6 +712,7 @@ class EtimsTaxService {
     double taxAmountC = 0;
     double taxAmountD = 0;
     double taxAmountE = 0;
+    double taxAmountF = 0;
 
     for (var item in purchaseProducts) {
       totalAmount += item.quantity * item.price;
@@ -715,6 +728,12 @@ class EtimsTaxService {
           taxableAmountB += tm;
           totalTaxableAmount += tm;
           taxAmountB += taxAmount;
+
+          break;
+        case TaxType.f:
+          taxableAmountF += tm;
+          totalTaxableAmount += tm;
+          taxAmountF += taxAmount;
 
           break;
         case TaxType.c:
@@ -763,18 +782,21 @@ class EtimsTaxService {
           "taxblAmtC": taxableAmountC.toDecimalPlaces(2),
           "taxblAmtD": taxableAmountD.toDecimalPlaces(2), 
           "taxblAmtE": taxableAmountE.toDecimalPlaces(2),
+          "taxblAmtF": taxableAmountF.toDecimalPlaces(2),
           "taxRtA": TaxType.a.value * 100, 
           "taxRtB": TaxType.b.value * 100, 
           "taxRtC":  TaxType.c.value * 100,
           "taxRtD":  TaxType.d.value * 100, 
           "taxRtE":  TaxType.e.value * 100,
+          "taxRtF":  TaxType.f.value * 100,
           "taxAmtA": taxAmountA.toDecimalPlaces(2),
           "taxAmtB": taxAmountB.toDecimalPlaces(2),
           "taxAmtC": taxAmountC.toDecimalPlaces(2),
           "taxAmtD": taxAmountD.toDecimalPlaces(2), 
           "taxAmtE": taxAmountE.toDecimalPlaces(2),
+          "taxAmtF": taxAmountF.toDecimalPlaces(2),
           "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2),
-          "totTaxAmt": taxAmountB.toDecimalPlaces(2),
+          "totTaxAmt": (taxAmountB.toDecimalPlaces(2) + taxAmountE.toDecimalPlaces(2) + taxAmountF.toDecimalPlaces(2) ),
           "totAmt": totalAmount.toDecimalPlaces(2), 
           "prchrAcptcYn":"Y",
           "remark": remarks, 
@@ -802,6 +824,7 @@ class EtimsTaxService {
       taxRes.taxableAmountC = taxAmountC;
       taxRes.taxableAmountD = taxAmountD;
       taxRes.taxableAmountE = taxAmountE;
+      taxRes.taxableAmountF = taxAmountF;
       print(taxRes.resultCd);
       print(taxRes.resultMsg);
       print(taxRes.data);
@@ -842,6 +865,7 @@ class EtimsTaxService {
     double taxAmountC = 0;
     double taxAmountD = 0;
     double taxAmountE = 0;
+    double taxAmountF = 0;
 
     for (var item in _stockProducts) {
       totalAmount += item.supplyAmount;
@@ -857,6 +881,9 @@ class EtimsTaxService {
         case TaxType.b:
           totalTaxableAmount += tm;
           taxAmountB += taxAmount;
+        case TaxType.f:
+          totalTaxableAmount += tm;
+          taxAmountF += taxAmount;
 
           break;
         case TaxType.c:
@@ -885,7 +912,7 @@ class EtimsTaxService {
           "ocrnDt": _formatDate(occuredDate, 8),
           "totItemCnt": _stockProducts.length,
           "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2), 
-          "totTaxAmt": ((taxAmountA +taxAmountB + taxAmountC + taxAmountD + taxAmountE) * 100).round() / 100,
+          "totTaxAmt": ((taxAmountA +taxAmountB + taxAmountC + taxAmountD + taxAmountE + taxAmountF) * 100).round() / 100,
           "totAmt": totalAmount.toDecimalPlaces(2),
           "remark": remarks, 
           "regrId": registrantId, 
