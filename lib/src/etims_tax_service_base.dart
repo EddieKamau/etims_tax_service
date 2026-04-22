@@ -547,6 +547,7 @@ class EtimsTaxService {
         case TaxType.a:
           taxableAmountA += tm;
           taxAmountA += taxAmount;
+          totalTaxableAmount += tm;
           break;
         case TaxType.b:
           taxableAmountB += tm;
@@ -561,14 +562,17 @@ class EtimsTaxService {
         case TaxType.c:
           taxableAmountC += tm;
           taxAmountC += taxAmount;
+          totalTaxableAmount += tm;
           break;
         case TaxType.d:
           taxableAmountD += tm;
           taxAmountD += taxAmount;
+          totalTaxableAmount += tm;
           break;
         case TaxType.e:
           taxableAmountE += tm;
           taxAmountE += taxAmount;
+          totalTaxableAmount += tm;
           break;
       }
     }
@@ -638,7 +642,7 @@ class EtimsTaxService {
 
     
     try {
-      print(body);
+      // print(body);
       final res = await http.post(
         uri,
         headers: _headers,
@@ -739,14 +743,17 @@ class EtimsTaxService {
         case TaxType.c:
           taxableAmountC += tm;
           taxAmountC += taxAmount;
+          totalTaxableAmount += tm;
           break;
         case TaxType.d:
           taxableAmountD += tm;
           taxAmountD += taxAmount;
+          totalTaxableAmount += tm;
           break;
         case TaxType.e:
           taxableAmountE += tm;
           taxAmountE += taxAmount;
+          totalTaxableAmount += tm;
           break;
       }
     }
@@ -808,8 +815,8 @@ class EtimsTaxService {
       });
 
 
-      print('.......................');
-      print(body);
+      // print('.......................');
+      // print(body);
 
     
     try {
@@ -825,9 +832,9 @@ class EtimsTaxService {
       taxRes.taxableAmountD = taxAmountD;
       taxRes.taxableAmountE = taxAmountE;
       taxRes.taxableAmountF = taxAmountF;
-      print(taxRes.resultCd);
-      print(taxRes.resultMsg);
-      print(taxRes.data);
+      // print(taxRes.resultCd);
+      // print(taxRes.resultMsg);
+      // print(taxRes.data);
       return taxRes;
     } catch (_) {
       rethrow;
@@ -876,6 +883,7 @@ class EtimsTaxService {
 
       switch (item.taxType) {
         case TaxType.a:
+          totalTaxableAmount += tm;
           taxAmountA += taxAmount;
           break;
         case TaxType.b:
@@ -887,12 +895,15 @@ class EtimsTaxService {
 
           break;
         case TaxType.c:
+          totalTaxableAmount += tm;
           taxAmountC += taxAmount;
           break;
         case TaxType.d:
+          totalTaxableAmount += tm;
           taxAmountD += taxAmount;
           break;
         case TaxType.e:
+          totalTaxableAmount += tm;
           taxAmountE += taxAmount;
           break;
       }
@@ -924,7 +935,7 @@ class EtimsTaxService {
 
     
     try {
-      print(body);
+      // print(body);
       final res = await http.post(
         uri,
         headers: _headers,
