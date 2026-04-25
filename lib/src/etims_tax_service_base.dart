@@ -540,8 +540,8 @@ class EtimsTaxService {
     for (var item in saleProducts) {
       totalAmount += item.supplyAmount;
       double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
-      double taxAmount = (taxAmountRaw * 100).round() / 100;
-      double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
+      double taxAmount = (taxAmountRaw * 100).ceil() / 100;
+      double tm = ((item.supplyAmount - taxAmount) * 100).ceil() / 100;
       totalDiscountAmount += item.discountAmount;
       switch (item.taxType) {
         case TaxType.a:
@@ -585,8 +585,8 @@ class EtimsTaxService {
           "trdInvcNo": traderInvoiceNumber,
           "invcNo": invoiceNumber,
           "orgInvcNo": originalInvoiceNumber,
-          "custTin": customerTaxPin,
-          "custNm": customerName,
+          "custTin": customerTaxPin ?? '',
+          "custNm": customerName ?? '',
           "salesTyCd": "N",
           "rcptTyCd": saleRecieptCode.code,
           "pmtTyCd": paymentMethod.code,
@@ -721,8 +721,8 @@ class EtimsTaxService {
     for (var item in purchaseProducts) {
       totalAmount += item.quantity * item.price;
       double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
-      double taxAmount = (taxAmountRaw * 100).round() / 100;
-      double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
+      double taxAmount = (taxAmountRaw * 100).ceil() / 100;
+      double tm = ((item.supplyAmount - taxAmount) * 100).ceil() / 100;
       switch (item.taxType) {
         case TaxType.a:
           taxableAmountA += tm;
@@ -877,8 +877,8 @@ class EtimsTaxService {
     for (var item in _stockProducts) {
       totalAmount += item.supplyAmount;
       double taxAmountRaw = (item.supplyAmount * item.taxType.value / (1+ item.taxType.value)).toDouble();
-      double taxAmount = (taxAmountRaw * 100).round() / 100;
-      double tm = ((item.supplyAmount - taxAmount) * 100).round() / 100;
+      double taxAmount = (taxAmountRaw * 100).ceil() / 100;
+      double tm = ((item.supplyAmount - taxAmount) * 100).ceil() / 100;
 
 
       switch (item.taxType) {
@@ -916,14 +916,14 @@ class EtimsTaxService {
           "sarNo": storeAndReleasNumber,
           "orgSarNo": originalStoreAndReleasNumber,
           "regTyCd": registrationType.code,
-          "custTin": customerTin,
-          "custNm": customerName,
+          "custTin": customerTin ?? '',
+          "custNm": customerName ?? '',
           "custBhfId": customerBranchId,
           "sarTyCd": storeAndReleaseTypeCode,
           "ocrnDt": _formatDate(occuredDate, 8),
           "totItemCnt": _stockProducts.length,
           "totTaxblAmt": totalTaxableAmount.toDecimalPlaces(2), 
-          "totTaxAmt": ((taxAmountA +taxAmountB + taxAmountC + taxAmountD + taxAmountE + taxAmountF) * 100).round() / 100,
+          "totTaxAmt": ((taxAmountA +taxAmountB + taxAmountC + taxAmountD + taxAmountE + taxAmountF) * 100).ceil() / 100,
           "totAmt": totalAmount.toDecimalPlaces(2),
           "remark": remarks, 
           "regrId": registrantId, 
