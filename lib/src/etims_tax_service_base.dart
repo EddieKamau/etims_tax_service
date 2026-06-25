@@ -653,12 +653,14 @@ class EtimsTaxService {
       taxRes.taxableAmountB = taxableAmountB;
       taxRes.taxableAmountC = taxableAmountC;
       taxRes.taxableAmountD = taxableAmountD;
+      taxRes.taxableAmountE = taxableAmountE;
       taxRes.taxableAmountF = taxableAmountF;
 
       taxRes.taxAmountA = taxAmountA;
       taxRes.taxAmountB = taxAmountB;
       taxRes.taxAmountC = taxAmountC;
       taxRes.taxAmountD = taxAmountD;
+      taxRes.taxAmountE = taxAmountE;
       taxRes.taxAmountF = taxAmountF;
       return (taxRes: taxRes, invoice: body );
     } catch (_) {
