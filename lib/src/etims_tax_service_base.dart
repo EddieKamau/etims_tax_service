@@ -577,6 +577,11 @@ class EtimsTaxService {
       }
     }
 
+    String cName = (customerName == null|| customerName.isEmpty) ? "" : customerName;
+    if(customerTaxPin != null && cName.isEmpty){
+      cName = "Customer";
+    }
+
     
 
     final String body = json.encode({
@@ -586,7 +591,7 @@ class EtimsTaxService {
           "invcNo": invoiceNumber,
           "orgInvcNo": originalInvoiceNumber,
           "custTin": customerTaxPin ?? '',
-          "custNm": customerName ?? '',
+          "custNm": cName,
           "salesTyCd": "N",
           "rcptTyCd": saleRecieptCode.code,
           "pmtTyCd": paymentMethod.code,
@@ -631,7 +636,7 @@ class EtimsTaxService {
               "custTin": customerTaxPin,
               "custMblNo": customerPhoneNumber,
               "rptNo":invoiceNumber,
-              "trdeNm": customerName, 
+              "trdeNm": cName, 
               "adrs":"",
               "topMsg":"Shopwithus",
               "btmMsg":"Welcome", 
