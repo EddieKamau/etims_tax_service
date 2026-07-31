@@ -120,7 +120,7 @@ class SaleProductPostModel {
 
   double get taxableAmount => ((saleProductModel.supplyAmount - taxAmount) * 100).round() / 100;
   double get taxAmountRaw => (saleProductModel.supplyAmount * saleProductModel.taxType.value / (1+ saleProductModel.taxType.value)).toDouble();
-  double get taxAmount => (taxAmountRaw * 100).round() / 100;
+  double get taxAmount => (taxAmountRaw * 100).ceil() / 100;
   double get discountRate {
     if(saleProductModel.discountAmount == 0){
       return 0;

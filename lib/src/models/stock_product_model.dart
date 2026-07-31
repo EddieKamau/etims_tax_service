@@ -127,7 +127,7 @@ class StockProductPostModel {
 
   double get taxableAmount => ((stockProductModel.supplyAmount - taxAmount) * 100).round() / 100;
   double get taxAmountRaw => (stockProductModel.supplyAmount * stockProductModel.taxType.value / (1+ stockProductModel.taxType.value)).toDouble();
-  double get taxAmount => (taxAmountRaw * 100).round() / 100;
+  double get taxAmount => (taxAmountRaw * 100).ceil() / 100;
   double get discountRate {
     if(stockProductModel.discountAmount == 0){
       return 0;

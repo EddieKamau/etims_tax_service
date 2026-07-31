@@ -127,7 +127,7 @@ class PurchaseProductPostModel {
 
   double get taxableAmount => ((purchaseProductModel.supplyAmount - taxAmount) * 100).round() / 100;
   double get taxAmountRaw => (purchaseProductModel.supplyAmount * purchaseProductModel.taxType.value / (1+ purchaseProductModel.taxType.value)).toDouble();
-  double get taxAmount => (taxAmountRaw * 100).round() / 100;
+  double get taxAmount => (taxAmountRaw * 100).ceil() / 100;
   double get discountRate {
     if(purchaseProductModel.discountAmount == 0){
       return 0;
