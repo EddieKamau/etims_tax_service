@@ -582,6 +582,10 @@ class EtimsTaxService {
       cName = "Customer";
     }
 
+    if(totalTaxableAmount <= 0){
+      throw Exception("Amount should be greater than zero");
+    }
+
     
 
     final String body = json.encode({
