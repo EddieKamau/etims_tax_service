@@ -23,6 +23,7 @@ import 'package:etims_tax_service/src/models/vscu_products_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_sales_purchases_response_model.dart';
 import 'package:etims_tax_service/src/models/vscu_stock_response_model.dart';
 import 'package:etims_tax_service/src/utils/double_formater.dart';
+import 'package:etims_tax_service/src/utils/kra_pin_validator.dart';
 import 'package:http/http.dart' as http;
 
 class EtimsTaxService {
@@ -584,6 +585,14 @@ class EtimsTaxService {
 
     if(totalTaxableAmount <= 0){
       throw Exception("Amount should be greater than zero");
+    }
+    customerTaxPin = customerTaxPin?.toUpperCase();
+
+    
+    if(customerTaxPin != null){
+      if(!kraPinValidate(customerTaxPin)){
+        throw Exception("Invalid Customer TIN");
+      }
     }
 
     
