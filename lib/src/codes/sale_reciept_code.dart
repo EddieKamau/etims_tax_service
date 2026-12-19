@@ -1,6 +1,7 @@
 enum SaleRecieptCode {
   sale('S'),
-  creditNote('R');
+  creditNote('R'),
+  proforma('P');
 
   final String code;
   const SaleRecieptCode(this.code);
@@ -18,6 +19,8 @@ extension SaleRecieptCodeExt on List<SaleRecieptCode>{
         return SaleRecieptCode.sale;
       case 'r':
         return SaleRecieptCode.creditNote;
+      case 'p':
+        return SaleRecieptCode.proforma;
       default:
       return null;
     }
