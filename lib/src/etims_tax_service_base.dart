@@ -516,7 +516,6 @@ class EtimsTaxService {
     String registrantName = '',
     String modifierId = '',
     String modifierName = '',
-    bool isSale = true,
   })async{
     Uri uri = Uri.parse(baseUrl);
     uri = uri.resolve('trnsSales/saveSales');
@@ -606,7 +605,7 @@ class EtimsTaxService {
           "orgInvcNo": originalInvoiceNumber,
           "custTin": customerTaxPin ?? '',
           "custNm": cName,
-          "salesTyCd": isSale ? "N" : "P",
+          "salesTyCd": saleRecieptCode != SaleRecieptCode.proforma ? "N" : "P",
           "rcptTyCd": saleRecieptCode.code,
           "pmtTyCd": paymentMethod.code,
           "salesSttsCd": transactionProgresCode.code,
